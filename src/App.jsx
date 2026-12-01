@@ -422,7 +422,7 @@ const residencePages = {
   '/residences/gemland-executive-residence/': {
     id:'gemland-2br', title:'Gemland Executive Residence', subtitle:'A refined two-bedroom base in Kileleshwa, Nairobi.', location:'Kileleshwa, Nairobi',
     intro:'A fully furnished two-bedroom apartment for professionals, relocating guests, couples and families seeking a comfortable Nairobi base for a short visit or an extended assignment.',
-    images:[['/assets/images/living.webp','Living area'],['/assets/images/bedroom2.webp','Bedroom'],['/assets/images/kitchen.webp','Kitchen'],['/assets/images/pool.webp','Swimming pool'],['/assets/images/dinning.webp','Dining area']],
+    images:[['/assets/images/IMG_5681-HDR.jpg','Living area'],['/assets/images/bedroom2.webp','Bedroom'],['/assets/images/kitchen.webp','Kitchen'],['/assets/images/pool.webp','Swimming pool'],['/assets/images/dinning.webp','Dining area']],
     features:['Two-bedroom furnished apartment','Swimming pool access','Wi-Fi and Smart TV','Washer and dryer','Smoke and carbon monoxide detectors','Housekeeping and utilities'],
     note:'Monthly and corporate rates are available on request. Confirm exact inclusions and availability for your dates.'
   },
