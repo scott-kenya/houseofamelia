@@ -1,4 +1,4 @@
-name: Deploy House of Amelia to cPanel
+name: Deploy House of Amelia to ShujaaHost
 
 on:
   push:
@@ -28,30 +28,15 @@ jobs:
       - name: Build and validate SEO output
         run: npm run build
 
-      - name: Configure SSH
-        env:
-          DEPLOY_SSH_KEY: ${{ secrets.CPANEL_SSH_KEY }}
-          DEPLOY_HOST: ${{ secrets.CPANEL_SSH_HOST }}
-          DEPLOY_PORT: ${{ secrets.CPANEL_SSH_PORT }}
-          DEPLOY_HOST_KEY: ${{ secrets.CPANEL_SSH_HOST_KEY }}
-        run: |
-          test -n "$DEPLOY_SSH_KEY" || (echo "Missing CPANEL_SSH_KEY secret" && exit 1)
-          test -n "$DEPLOY_HOST" || (echo "Missing CPANEL_SSH_HOST secret" && exit 1)
-          test -n "$DEPLOY_HOST_KEY" || (echo "Missing CPANEL_SSH_HOST_KEY secret" && exit 1)
-          mkdir -p ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          printf '%s\n' "$DEPLOY_HOST_KEY" > ~/.ssh/known_hosts
-          echo "Host cpanel-deploy" >> ~/.ssh/config
-          echo "  HostName $DEPLOY_HOST" >> ~/.ssh/config
-          echo "  User ${{ secrets.CPANEL_SSH_USER }}" >> ~/.ssh/config
-          echo "  Port ${DEPLOY_PORT:-22}" >> ~/.ssh/config
-          echo "  IdentityFile ~/.ssh/deploy_key" >> ~/.ssh/config
-          echo "  StrictHostKeyChecking yes" >> ~/.ssh/config
-
-      - name: Deploy built files to cPanel document root
-        env:
-          DEPLOY_PATH: ${{ secrets.CPANEL_DEPLOY_PATH }}
-        run: |
-          test -n "$DEPLOY_PATH" || (echo "Missing CPANEL_DEPLOY_PATH secret (e.g. /home/USER/public_html/)" && exit 1)
-          rsync -az --delete --exclude='.well-known' dist/ cpanel-deploy:"$DEPLOY_PATH"
+      - name: Deploy dist to ShujaaHost over secure FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.6
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./dist/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          exclude: |
+            **/.well-known/**
