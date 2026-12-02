@@ -500,7 +500,7 @@ export default function App() {
     <Header onEnquire={()=>enquire()}/>
     <main>
       <section className="hero">
-        <img className="hero-image" src="/assets/images/marquis.webp" alt="Elegant furnished residence interior"/>
+        <img className="hero-image" src="/assets/images/marquis.webp" alt="Elegant furnished residence interior" fetchPriority="high" loading="eager" decoding="async"/>
         <div className="hero-shade"/>
         <div className="hero-content">
           <span className="hero-kicker"><span/> EXTENDED-STAY RESIDENCES IN KENYA</span>
