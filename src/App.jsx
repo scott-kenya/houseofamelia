@@ -70,8 +70,8 @@ function AnalyticsConsent() {
 const residences = [
   {
     id: 'gemland-2br',
-    name: 'Gemland Executive Residence',
-    location: 'Kileleshwa, Nairobi',
+    name: 'The Olive Gem Westlands',
+    location: 'Westlands, Nairobi',
     type: '2-bedroom apartment',
     audience: 'Executive & extended stays',
     image: '/assets/images/living.webp',
