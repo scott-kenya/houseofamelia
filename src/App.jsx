@@ -526,7 +526,7 @@ export default function App() {
       </section>
 
       <section className="corporate" id="corporate">
-        <div className="corporate-image"><img src="/assets/images/corporate-accommodation.svg" alt="Comfortable furnished apartment living area" loading="lazy"/><div className="image-caption">YOUR OWN SPACE. OUR THOUGHTFUL SUPPORT.</div></div>
+        <div className="corporate-image"><img src="/assets/images/business-relocation-balcony.webp" alt="Private apartment balcony overlooking the city at dusk" loading="lazy" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/assets/images/corporate-accommodation.svg"; }}/><div className="image-caption">YOUR OWN SPACE. OUR THOUGHTFUL SUPPORT.</div></div>
         <div className="corporate-copy"><span className="eyebrow">FOR BUSINESS & RELOCATION</span><h2>A better base for<br/><em>work and life.</em></h2><p>Accommodation should be the easiest part of a work assignment or relocation. We help organisations place employees, consultants and visiting teams in furnished residences, with tailored arrangements for stays of one month, six months or longer.</p>
           <div className="corporate-points"><div><Building2/><span><b>Corporate accommodation</b><small>Practical stays for teams, consultants and visiting executives.</small></span></div><div><Globe2/><span><b>Relocation & expatriate stays</b><small>A comfortable landing place while you make Kenya home.</small></span></div><div><CalendarDays/><span><b>Flexible durations</b><small>Nightly, monthly and longer-term arrangements.</small></span></div></div>
           <button className="button button-dark" onClick={()=>enquire(undefined,true)}>Discuss corporate accommodation <ArrowUpRight size={17}/></button>
