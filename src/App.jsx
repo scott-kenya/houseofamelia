@@ -399,13 +399,26 @@ function SeoLandingPage({ page, onEnquire }) {
   }, [page]);
   return <div id="top"><Header onEnquire={() => onEnquire(undefined, Boolean(page.corporate))}/><main className="seo-page">
     <section className="seo-hero"><span className="eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.intro}</p><div className="hero-actions"><button className="button button-gold" onClick={() => onEnquire(undefined, Boolean(page.corporate))}>Enquire about a stay <ArrowUpRight size={17}/></button><a className="text-link light" href="/">Explore House of Amelia <ArrowRight size={15}/></a></div></section>
-    <section className="seo-content section-pad"><div className="seo-content-intro"><span className="eyebrow">EXECUTIVE LIVING. EXCEPTIONAL STAYS.</span><h2>Find the right space<br/><em>for your next chapter.</em></h2></div>
-      {page.sections.map(([heading, body]) => <article className="seo-copy-block" key={heading}><h2>{heading}</h2><p>{body}</p></article>)}
+    <section className={`seo-content section-pad ${page.corporate ? 'corporate-sales-content' : ''}`}>
+      <div className="seo-content-intro">
+        <span className="eyebrow">{page.corporate ? 'A PROFESSIONAL ACCOMMODATION PARTNER' : 'EXECUTIVE LIVING. EXCEPTIONAL STAYS.'}</span>
+        <h2>{page.corporate ? <>Accommodation that works for <em>your organisation.</em></> : <>Find the right space<br/><em>for your next chapter.</em></>}</h2>
+        <p>{page.corporate ? 'Whether you are placing one executive or coordinating accommodation for a wider team, we make the process straightforward: understand the requirement, recommend the right residence, confirm availability and prepare a tailored quotation.' : ''}</p>
+      </div>
+      {page.corporate && <div className="corporate-benefit-grid">
+        <article><Building2/><h3>Built for business</h3><p>Furnished residences with space to work, live and host a longer assignment comfortably.</p></article>
+        <article><CalendarDays/><h3>Flexible terms</h3><p>Short, medium and extended stays, with monthly and longer arrangements considered.</p></article>
+        <article><BriefcaseBusiness/><h3>Corporate billing</h3><p>Eligible company bookings can discuss invoicing and billing requirements during the quotation process.</p></article>
+        <article><Headphones/><h3>Responsive support</h3><p>A direct enquiry process and local hospitality support from planning through arrival.</p></article>
+      </div>}
+      <div className={page.corporate ? 'corporate-sales-sections' : ''}>
+        {page.sections.map(([heading, body]) => <article className="seo-copy-block" key={heading}><h2>{heading}</h2><p>{body}</p></article>)}
+      </div>
     </section>
     {page.corporate && <section className="corporate-enquiry section-pad">
       <div className="corporate-enquiry-heading"><span className="eyebrow">FOR HR, PEOPLE & PROJECT TEAMS</span><h2>Make the next placement<br/><em>easier to arrange.</em></h2><p>Send us the essentials and we can discuss the right residence, availability and quotation for your traveller or team.</p><button className="button button-dark" onClick={() => onEnquire(undefined,true)}>Enquire about corporate accommodation <ArrowUpRight size={17}/></button></div>
       <div className="corporate-enquiry-details">
-        <article><Building2/><h3>Who we work with</h3><p>Companies, HR teams, NGOs, international organisations, international organisations, relocation professionals and project managers.</p></article>
+        <article><Building2/><h3>Who we work with</h3><p>Companies, HR teams, NGOs, international organisations, relocation professionals and project managers.</p></article>
         <article><Users/><h3>Who the stays are for</h3><p>Employees on assignment, consultants, visiting executives, project personnel and relocating staff.</p></article>
         <article><CalendarDays/><h3>What to include</h3><p>Organisation, preferred location, number of occupants, arrival date, expected duration and any invoicing requirements.</p></article>
       </div>
