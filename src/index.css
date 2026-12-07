@@ -234,3 +234,21 @@
 .enquiry-consent{display:flex!important;flex-direction:row!important;align-items:flex-start;gap:10px!important;font-size:11px!important;line-height:1.65;color:#68736a}
 .enquiry-consent input{width:15px;height:15px;flex:0 0 15px;margin:2px 0 0;accent-color:#173c36}
 .enquiry-consent a{color:#806a42;text-decoration:underline;text-underline-offset:3px}
+
+
+/* Corporate quotation journey */
+.corporate-sales-content{background:#f7f5ef}
+.corporate-benefit-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:38px 0 52px}
+.corporate-benefit-grid article{background:#fff;border:1px solid #e1dfd5;padding:25px;min-height:185px}
+.corporate-benefit-grid svg{width:24px;height:24px;color:#9b8053;stroke-width:1.5}
+.corporate-benefit-grid h3{font:400 21px 'Playfair Display',serif;color:#29453a;margin:17px 0 8px}
+.corporate-benefit-grid p{font-size:12px;line-height:1.75;color:#68736a;margin:0}
+.corporate-sales-sections{border-top:1px solid #d9d7ce}
+.corporate-sales-sections .seo-copy-block{padding:25px 0;border-bottom:1px solid #d9d7ce}
+.corporate-sales-sections .seo-copy-block h2{font-size:23px;margin:0 0 8px}
+.corporate-sales-sections .seo-copy-block p{max-width:850px}
+.corporate-process{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #dcd9cf;margin-top:5px;padding-top:18px;gap:10px}
+.corporate-process span{display:flex;align-items:center;gap:10px;font-size:11px;color:#526158}
+.corporate-process b{font:500 11px Inter,Arial,sans-serif;color:#9b8053;letter-spacing:.08em}
+@media(max-width:1000px){.corporate-benefit-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){.corporate-benefit-grid{grid-template-columns:1fr;margin-top:28px}.corporate-benefit-grid article{min-height:0}.corporate-process{grid-template-columns:1fr;gap:14px}.corporate-enquiry-details{gap:10px}}
