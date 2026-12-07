@@ -11,6 +11,17 @@ const ENQUIRY_ENDPOINT = import.meta.env.VITE_ENQUIRY_ENDPOINT || '';
 
 const GA4_MEASUREMENT_ID = 'G-24LLME0GBN';
 
+function openWhatsApp(message = 'Hello House of Amelia, I would like to enquire about a stay.') {
+  if (typeof window === 'undefined') return;
+  if (typeof window.gtag === 'function') window.gtag('event', 'whatsapp_click', { lead_source: 'direct_whatsapp_cta' });
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+}
+
+// Reserve space for large photography before images arrive to reduce layout shift.
+const IMAGE_WIDTH = 1600;
+const IMAGE_HEIGHT = 1067;
+
+
 function loadGoogleAnalytics() {
   if (typeof window === 'undefined' || window.__hoaGaLoaded) return;
   window.__hoaGaLoaded = true;
@@ -70,10 +81,10 @@ function AnalyticsConsent() {
 const residences = [
   {
     id: 'gemland-2br',
-    name: 'Gemland Executive Residence',
-    location: 'Kileleshwa, Nairobi',
+    name: 'The Olive Gem Westlands',
+    location: 'Westlands, Nairobi',
     type: '2-bedroom apartment',
-    audience: 'Executive & extended stays',
+    audience: 'Executive & corporate stays',
     image: '/assets/images/living.webp',
     description: 'A considered, fully furnished base for professionals, relocating guests and longer assignments in Nairobi.',
     features: ['Swimming pool', 'Wi-Fi', 'Smart TV', 'Washer and dryer', 'Smoke & carbon monoxide detectors', 'Housekeeping', 'Utilities'],
@@ -96,8 +107,8 @@ const residences = [
     id: 'nyali-house',
     name: 'House of Amelia Nyali',
     location: 'Nyali, Mombasa',
-    type: 'Coastal holiday residence',
-    audience: 'Leisure, business & extended stays',
+    type: 'Coastal serviced residence',
+    audience: 'International, leisure & extended stays',
     image: '/assets/images/Coastal Living Room Retreat.webp',
     description: 'A relaxed coastal residence in Nyali, just a 2-minute walk from the beach, with air conditioning for comfortable family holidays, business visits and extended stays.',
     features: ['Swimming pool', '2-minute walk to the beach', 'Air conditioning', 'Wi-Fi', 'Smart TV', 'Smoke & carbon monoxide detectors', 'Housekeeping', 'Utilities', 'Airport transfers on request'],
@@ -282,9 +293,9 @@ function Header({onEnquire}) {
   const [scrolled,setScrolled]=useState(false),[menu,setMenu]=useState(false);
   useEffect(()=>{const fn=()=>setScrolled(window.scrollY>24);window.addEventListener('scroll',fn);fn();return()=>window.removeEventListener('scroll',fn)},[]);
   useEffect(()=>{if(!menu)return;const closeOnEscape=e=>e.key==='Escape'&&setMenu(false);window.addEventListener('keydown',closeOnEscape);return()=>window.removeEventListener('keydown',closeOnEscape)},[menu]);
-  const links=[['Residences','/#residences'],['Corporate stays','/corporate-accommodation-nairobi/'],['The experience','/#experience'],['About','/#about']];
+  const links=[['Residences','/#residences'],['Corporate & International','/corporate-accommodation-nairobi/'],['Long stays','/long-term-serviced-apartments-nairobi/'],['Locations','/#locations'],['About','/#about']];
   return <header className={`site-header ${scrolled?'scrolled':''}`}>
-    <a className="brand" href="/" aria-label="House of Amelia home"><img className="brand-logo" src="/assets/hoa-logo.png" alt="House of Amelia logo"/><span>HOUSE <i>of</i> AMELIA</span><small>PREMIUM SERVICED ACCOMMODATION</small></a>
+    <a className="brand" href="/" aria-label="House of Amelia home"><img className="brand-logo" src="/assets/hoa-logo.png" alt="House of Amelia logo" width="43" height="43" decoding="async"/><span>HOUSE <i>of</i> AMELIA</span><small>PREMIUM SERVICED RESIDENCES</small></a>
     <nav aria-label="Primary navigation" id="primary-navigation" className={menu?'nav-open':''}>{links.map(([t,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{t}</a>)}<button className="mobile-enquire" onClick={()=>{setMenu(false);onEnquire()}}>Enquire now <ArrowUpRight size={15}/></button></nav>
     <button className="header-cta" onClick={onEnquire}>Enquire now <ArrowUpRight size={15}/></button>
     <button type="button" className="menu-toggle" aria-label={menu?'Close navigation':'Open navigation'} aria-expanded={menu} aria-controls="primary-navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
@@ -330,22 +341,24 @@ const seoPages = {
     faqs: [['Are the Kileleshwa apartments fully furnished?', 'Yes. Both Nairobi residences are presented as furnished accommodation with living spaces and practical amenities for everyday stays.'], ['Do the apartments have laundry facilities?', 'Washer and dryer facilities are available at both Gemland Executive Residence and The Marquis.'], ['Can I stay for six months?', 'Longer stays are welcome for enquiry. Share your intended dates and duration to discuss availability and terms.']]
   },
   '/corporate-accommodation-nairobi/': {
-    title: 'Corporate Accommodation in Nairobi | Furnished Executive Stays | House of Amelia',
-    description: 'Furnished corporate accommodation in Nairobi for employee relocations, consultants, project teams and visiting executives. Request tailored monthly and extended-stay quotations.',
-    eyebrow: 'CORPORATE STAYS · NAIROBI, KENYA', heading: <>A better base for <em>business in Nairobi.</em></>,
-    intro: 'Give employees, consultants and visiting teams a furnished place to live while they work in Nairobi. House of Amelia offers executive residences for project assignments, relocations and extended business stays, with tailored arrangements based on each traveller’s dates and requirements.',
+    title: 'Corporate & International Accommodation in Nairobi | House of Amelia',
+    description: 'Premium furnished residences in Nairobi for companies, executives, expatriates, consultants, international professionals and visiting teams. Flexible short, medium and extended stays with corporate quotations on request.',
+    eyebrow: 'CORPORATE · INTERNATIONAL · RELOCATION', heading: <>A professional home for <em>business in Kenya.</em></>,
+    intro: 'House of Amelia provides professionally managed furnished residences for companies, international organisations, consultants, executives and professionals relocating or working in Kenya. We make it easier to arrange accommodation that feels like a home while supporting the practical needs of business travel and longer assignments.',
     corporate: true,
     sections: [
-      ['Accommodation that works beyond the hotel room', 'Our Nairobi collection includes Gemland Executive Residence, a furnished two-bedroom apartment, and The Marquis by House of Amelia, a three-bedroom executive residence with a dedicated office or workspace. Both offer a private living environment for professionals who need room to work, rest and settle into the city.'],
-      ['A practical option for organisations and people teams', 'We welcome enquiries from HR and people teams, companies, NGOs, international organisations, embassies, relocation professionals and project managers arranging stays for employees or visiting personnel. Share the assignment details and we can discuss the most suitable residence and duration.'],
-      ['Support for a more settled stay', 'The residences include practical features such as Wi-Fi, Smart TV, housekeeping and utilities. Corporate invoicing can be discussed for eligible bookings, with the requirements and billing arrangements confirmed during the enquiry process.'],
-      ['From one assignment to a longer placement', 'Whether you are arranging accommodation for one consultant or several members of a visiting team, tell us the preferred area, number of occupants, arrival date and expected length of stay. We will check availability and prepare a tailored quotation for the proposed arrangement.']
+      ['For companies and HR teams', 'Arrange accommodation for relocating employees, visiting executives, consultants, project staff and international team members. Share your dates, location preference, number of occupants and expected duration, and we can recommend the most suitable residence.'],
+      ['For international organisations', 'Our residences provide a practical base for visiting personnel, consultants and professionals working on assignments in Kenya. We welcome enquiries from organisations that need comfortable, furnished accommodation without committing to a conventional hotel stay.'],
+      ['For relocation and international assignments', 'A new role or assignment often takes time to settle. A furnished House of Amelia residence gives guests space to live, work and establish a routine while they arrange longer-term housing, family needs and life in Kenya.'],
+      ['Flexible corporate arrangements', 'We consider short, medium and extended stays, including monthly and longer placements. Corporate rates are available on request, and eligible bookings can be discussed around company invoicing and billing requirements.'],
+      ['A straightforward professional process', 'Tell us what you need. We confirm availability, discuss the residence and duration, prepare a tailored quotation, and coordinate the next steps for your arrival. There is no payment or booking commitment through the enquiry form.']
     ],
     faqs: [
-      ['Which Nairobi residences can organisations enquire about?', 'The Nairobi collection includes Gemland Executive Residence, a two-bedroom furnished apartment, and The Marquis by House of Amelia, a three-bedroom executive residence with a dedicated office or workspace.'],
-      ['Can a company pay for an employee’s accommodation?', 'Corporate booking and invoicing arrangements can be discussed and confirmed for eligible reservations. Please include your organisation’s billing requirements in the enquiry.'],
-      ['Can you accommodate consultants and project teams?', 'Yes, organisations can enquire for employees, consultants, project teams and visiting executives. Share the number of guests, room requirements, preferred location and dates so we can advise on suitable options.'],
-      ['Are monthly and longer corporate stays available?', 'Monthly and extended-stay arrangements can be discussed around the assignment. Share the expected duration so we can prepare a tailored quotation.'],
+      ['Which residences can companies enquire about?', 'Our Nairobi collection currently includes Gemland Executive Residence, a two-bedroom furnished apartment, and The Marquis by House of Amelia, a three-bedroom executive residence with a dedicated office or workspace.'],
+      ['Can a company pay for an employee or consultant?', 'Corporate booking and invoicing arrangements can be discussed for eligible reservations. Include your organisation and billing requirements in the enquiry so we can advise on the available arrangement.'],
+      ['Can you accommodate visiting teams?', 'Yes. Organisations can enquire about accommodation for employees, consultants, project teams and visiting executives. Where multiple rooms or residences are required, include the number of occupants and rooms in your enquiry.'],
+      ['Do you offer corporate rates?', 'Corporate rates are available on request and depend on the residence, dates, occupancy and length of stay. We will prepare a quotation based on your requirements.'],
+      ['Can you help with relocation accommodation?', 'Yes. Our furnished residences can provide a temporary home while professionals and families settle into Nairobi and make longer-term arrangements.'],
       ['Are you an approved accommodation supplier?', 'Please contact us to discuss your organisation’s requirements and any supplier onboarding process. An enquiry does not mean House of Amelia is already an approved supplier.']
     ]
   },
@@ -395,25 +408,39 @@ function SeoLandingPage({ page, onEnquire }) {
     script.textContent = JSON.stringify(schema);
     return () => { document.title = 'House of Amelia | Premium Serviced Apartments in Nairobi & Mombasa'; };
   }, [page]);
-  return <div id="top"><Header onEnquire={() => onEnquire(undefined, Boolean(page.corporate))}/><main className="seo-page">
-    <section className="seo-hero"><span className="eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.intro}</p><div className="hero-actions"><button className="button button-gold" onClick={() => onEnquire(undefined, Boolean(page.corporate))}>Enquire about a stay <ArrowUpRight size={17}/></button><a className="text-link light" href="/">Explore House of Amelia <ArrowRight size={15}/></a></div></section>
-    <section className="seo-content section-pad"><div className="seo-content-intro"><span className="eyebrow">EXECUTIVE LIVING. EXCEPTIONAL STAYS.</span><h2>Find the right space<br/><em>for your next chapter.</em></h2></div>
-      {page.sections.map(([heading, body]) => <article className="seo-copy-block" key={heading}><h2>{heading}</h2><p>{body}</p></article>)}
+  return <div id="top"><Header onEnquire={() => onEnquire(undefined, Boolean(page.corporate))}/><main className={`seo-page ${page.corporate ? "corporate-landing" : ""}`}>
+    <section className="seo-hero"><div className="seo-hero-inner"><span className="eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.intro}</p><div className="hero-actions"><button className="button button-gold" onClick={() => onEnquire(undefined, Boolean(page.corporate))}>{page.corporate ? 'Request a corporate quotation' : 'Enquire about a stay'} <ArrowUpRight size={17}/></button><a className="text-link light" href="/">Explore House of Amelia <ArrowRight size={15}/></a></div></div></section>
+    <section className={`seo-content section-pad ${page.corporate ? 'corporate-sales-content' : ''}`}>
+      <div className="seo-content-intro">
+        <span className="eyebrow">{page.corporate ? 'A PROFESSIONAL ACCOMMODATION PARTNER' : 'EXECUTIVE LIVING. EXCEPTIONAL STAYS.'}</span>
+        <h2>{page.corporate ? <>Accommodation that works for <em>your organisation.</em></> : <>Find the right space<br/><em>for your next chapter.</em></>}</h2>
+        <p>{page.corporate ? 'Whether you are placing one executive or coordinating accommodation for a wider team, we make the process straightforward: understand the requirement, recommend the right residence, confirm availability and prepare a tailored quotation.' : ''}</p>
+      </div>
+      {page.corporate && <div className="corporate-benefit-grid">
+        <article><Building2/><h3>Built for business</h3><p>Furnished residences with space to work, live and host a longer assignment comfortably.</p></article>
+        <article><CalendarDays/><h3>Flexible terms</h3><p>Short, medium and extended stays, with monthly and longer arrangements considered.</p></article>
+        <article><BriefcaseBusiness/><h3>Corporate billing</h3><p>Eligible company bookings can discuss invoicing and billing requirements during the quotation process.</p></article>
+        <article><Headphones/><h3>Responsive support</h3><p>A direct enquiry process and local hospitality support from planning through arrival.</p></article>
+      </div>}
+      <div className={page.corporate ? 'corporate-sales-sections' : ''}>
+        {page.sections.map(([heading, body]) => <article className="seo-copy-block" key={heading}><h2>{heading}</h2><p>{body}</p></article>)}
+      </div>
     </section>
     {page.corporate && <section className="corporate-enquiry section-pad">
-      <div className="corporate-enquiry-heading"><span className="eyebrow">FOR HR, PEOPLE & PROJECT TEAMS</span><h2>Make the next placement<br/><em>easier to arrange.</em></h2><p>Send us the essentials and we can discuss the right residence, availability and quotation for your traveller or team.</p><button className="button button-dark" onClick={() => onEnquire(undefined,true)}>Enquire about corporate accommodation <ArrowUpRight size={17}/></button></div>
+      <div className="corporate-enquiry-heading"><span className="eyebrow">REQUEST A CORPORATE QUOTATION</span><h2>Accommodation that is<br/><em>easy to arrange.</em></h2><p>Give us the essentials and we will recommend suitable accommodation, confirm availability and prepare a quotation for your traveller, employee or team.</p><button className="button button-dark" onClick={() => onEnquire(undefined,true)}>Request corporate quotation <ArrowUpRight size={17}/></button></div>
       <div className="corporate-enquiry-details">
-        <article><Building2/><h3>Who we work with</h3><p>Companies, HR teams, NGOs, international organisations, embassies, relocation professionals and project managers.</p></article>
+        <article><Building2/><h3>Who we work with</h3><p>Companies, HR teams, NGOs, international organisations, relocation professionals and project managers.</p></article>
         <article><Users/><h3>Who the stays are for</h3><p>Employees on assignment, consultants, visiting executives, project personnel and relocating staff.</p></article>
         <article><CalendarDays/><h3>What to include</h3><p>Organisation, preferred location, number of occupants, arrival date, expected duration and any invoicing requirements.</p></article>
+        <div className="corporate-process"><span><b>01</b>Tell us the requirement</span><span><b>02</b>Receive suitable options</span><span><b>03</b>Confirm the arrangement</span></div>
       </div>
     </section>}
     <section className="seo-properties section-pad"><span className="eyebrow">THE HOUSE OF AMELIA COLLECTION</span><h2>Explore our <em>residences.</em></h2><div className="seo-property-grid">
-      {residences.map(r => <article key={r.id}><img src={r.image} alt={r.name} loading="lazy"/><div><span className="location"><MapPin size={13}/>{r.location}</span><h3>{r.name}</h3><p>{r.description}</p><p className="seo-nightly-rate"><strong>Monthly & extended-stay rates</strong><span>Tailored quotation on request</span></p><button className="text-link" onClick={() => onEnquire(r.id)}>Enquire about this residence <ArrowRight size={14}/></button></div></article>)}
+      {residences.map(r => <article key={r.id}><img src={r.image} alt={r.name} loading="lazy" decoding="async"/><div><span className="location"><MapPin size={13}/>{r.location}</span><h3>{r.name}</h3><p>{r.description}</p><p className="seo-nightly-rate"><strong>Monthly & extended-stay rates</strong><span>Tailored quotation on request</span></p><button className="text-link" onClick={() => onEnquire(r.id)}>Enquire about this residence <ArrowRight size={14}/></button></div></article>)}
     </div></section>
     <section className="seo-related section-pad"><span className="eyebrow">EXPLORE MORE</span><h2>More ways to <em>stay with us.</em></h2><div><a href="/serviced-apartments-nairobi/">Serviced apartments in Nairobi <ArrowUpRight size={14}/></a><a href="/executive-serviced-apartments-nairobi/">Executive serviced apartments <ArrowUpRight size={14}/></a><a href="/furnished-apartments-kileleshwa/">Furnished apartments in Kileleshwa <ArrowUpRight size={14}/></a><a href="/corporate-accommodation-nairobi/">Corporate accommodation <ArrowUpRight size={14}/></a><a href="/long-term-serviced-apartments-nairobi/">Long-term stays in Nairobi <ArrowUpRight size={14}/></a><a href="/serviced-apartments-nyali/">Serviced apartments in Nyali <ArrowUpRight size={14}/></a></div></section>
     <section className="seo-faq section-pad"><span className="eyebrow">GOOD TO KNOW</span><h2>Frequently asked <em>questions.</em></h2>{page.faqs.map(([q,a]) => <details key={q}><summary>{q}<ChevronDown size={17}/></summary><p>{a}</p></details>)}</section>
-    <section className="seo-cta"><span className="eyebrow">LET’S PLAN YOUR STAY</span><h2>Tell us what you <em>need.</em></h2><p>Share your dates and requirements. We’ll help you explore availability and a suitable rate.</p><button className="button button-gold" onClick={() => onEnquire(undefined, Boolean(page.corporate))}>Make an enquiry <ArrowUpRight size={17}/></button></section>
+    <section className="seo-cta"><span className="eyebrow">{page.corporate ? 'CORPORATE ACCOMMODATION' : 'LET’S PLAN YOUR STAY'}</span><h2>{page.corporate ? <>Ready to arrange <em>accommodation?</em></> : <>Tell us what you <em>need.</em></>}</h2><p>{page.corporate ? 'Send your organisation’s requirements and let us prepare a tailored quotation for the right residence and stay duration.' : 'Share your dates and requirements. We’ll help you explore availability and a suitable rate.'}</p><button className="button button-gold" onClick={() => onEnquire(undefined, Boolean(page.corporate))}>{page.corporate ? 'Request corporate quotation' : 'Make an enquiry'} <ArrowUpRight size={17}/></button></section>
   </main><footer className="footer"><div className="footer-bottom"><a href="/">House of Amelia</a><span>NAIROBI · MOMBASA · KENYA</span></div></footer></div>;
 }
 
@@ -425,6 +452,7 @@ const residencePages = {
     intro:'A fully furnished two-bedroom apartment for professionals, relocating guests, couples and families seeking a comfortable Nairobi base for a short visit or an extended assignment.',
     images:[['/assets/images/living.webp','Living area'],['/assets/images/bedroom2.webp','Bedroom'],['/assets/images/kitchen.webp','Kitchen'],['/assets/images/pool.webp','Swimming pool'],['/assets/images/dinning.webp','Dining area']],
     galleryNote:'Some Nairobi gallery imagery is illustrative and has not yet been verified against the exact apartment. Please request current photographs and confirm the room layout and facility access before booking.',
+    images:[['/assets/images/Sittingroom.webp','Living area'],['/assets/images/MasterBedroom.webp','Bedroom'],['/assets/images/Diningroom.webp','Kitchen'],['/assets/images/HOA_Pool.webp','Swimming pool'],['/assets/images/Office space.webp','Dining area']],
     features:['Two-bedroom furnished apartment','Swimming pool access','Wi-Fi and Smart TV','Washer and dryer','Smoke and carbon monoxide detectors','Housekeeping and utilities'],
     note:'Monthly and corporate rates are available on request. Confirm exact inclusions and availability for your dates.'
   },
@@ -491,6 +519,9 @@ function ResidenceDetailPage({page,onEnquire}) {
     <section className="detail-facts section-pad" aria-label="Residence at a glance">{page.facts.map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</section>
     <section className="detail-gallery section-pad"><div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the <em>residence.</em></h2></div><p>Browse the spaces and facilities associated with this stay. Ask us to confirm the latest photographs and access arrangements.</p></div>{page.galleryNote&&<p className="gallery-verification-note"><strong>Photography note</strong>{page.galleryNote}</p>}<div className="detail-gallery-grid">{page.images.filter(item=>Array.isArray(item)&&typeof item[0]==="string"&&item[0].trim()).map(([src,label])=><figure key={src}><img src={src} alt={`${page.title} – ${label||"Residence photograph"}`} loading="lazy"/><figcaption>{label}</figcaption></figure>)}</div></section>
     <section className="detail-information section-pad"><div><span className="eyebrow">THE DETAILS</span><h2>Comfort for the way<br/><em>you stay.</em></h2><p>{page.intro}</p><ul>{page.features.map(f=><li key={f}><Check size={15}/>{f}</li>)}</ul><p className="detail-note">{page.note}</p></div><aside><span className="eyebrow">PLAN YOUR STAY</span><h3>{page.title}</h3><p>Share your dates, number of guests and expected length of stay. We will confirm availability and provide a tailored quotation.</p><div className="detail-aside-rate">Monthly and extended-stay rates <strong>on request</strong></div><p className="detail-booking-note"><strong>Booking confirmation</strong>Availability, final rates, inclusions and facility access are confirmed directly with House of Amelia before a booking is accepted.</p><button className="button button-dark button-wide" onClick={()=>onEnquire(page.id)}>Check availability <ArrowUpRight size={16}/></button><a href="/#residences" className="text-link">Explore all residences <ArrowRight size={15}/></a></aside></section>
+    <section className="detail-hero"><div><span className="eyebrow">HOUSE OF AMELIA RESIDENCE COLLECTION</span><span className="location"><MapPin size={14}/>{page.location}</span><h1>{page.title}</h1><p>{page.subtitle}</p><div className="detail-price"><span>Monthly & extended-stay rates</span><strong>Quotation on request</strong><small>Tailored to your dates, occupancy and length of stay</small></div><button className="button button-gold" onClick={()=>onEnquire(page.id)}>Enquire about this residence <ArrowUpRight size={16}/></button></div><img src={page.images[0][0]} alt={`${page.title} – ${page.images[0][1]}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 900px) 100vw, 55vw" fetchPriority="high" loading="eager" decoding="async"/></section>
+    <section className="detail-gallery section-pad"><div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the <em>residence.</em></h2></div><p>We are committed to ensuring your stay is comfortable and meets all of your needs.</p></div><div className="detail-gallery-grid">{page.images.filter(item=>Array.isArray(item)&&typeof item[0]==="string"&&item[0].trim()).map(([src,label])=><figure key={src}><img src={src} alt={`${page.title} – ${label||"Residence photograph"}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" loading="lazy" decoding="async"/></figure>)}</div></section>
+    <section className="detail-information section-pad"><div><span className="eyebrow">THE DETAILS</span><h2>Comfort for the way<br/><em>you stay.</em></h2><p>{page.intro}</p><ul>{page.features.map(f=><li key={f}><Check size={15}/>{f}</li>)}</ul><p className="detail-note">{page.note}</p></div><aside><span className="eyebrow">PLAN YOUR STAY</span><h3>{page.title}</h3><p>Share your dates, number of guests and expected length of stay. We will confirm availability and provide a tailored quotation.</p><div className="detail-aside-rate">Monthly and extended-stay rates <strong>on request</strong></div><button className="button button-dark button-wide" onClick={()=>onEnquire(page.id)}>Check availability <ArrowUpRight size={16}/></button><a href="/#residences" className="text-link">Explore all residences <ArrowRight size={15}/></a></aside></section>
     <section className="detail-more"><span className="eyebrow">MORE FROM HOUSE OF AMELIA</span><h2>Explore our other <em>residences.</em></h2><div><a href="/residences/gemland-executive-residence/">Gemland Executive Residence <ArrowUpRight size={15}/></a><a href="/residences/the-marquis/">The Marquis <ArrowUpRight size={15}/></a><a href="/residences/house-of-amelia-nyali/">House of Amelia Nyali <ArrowUpRight size={15}/></a></div></section>
   </main><footer className="footer"><div className="footer-bottom"><a href="/">House of Amelia</a><span>NAIROBI · MOMBASA · KENYA</span></div></footer></div>;
 }
@@ -506,53 +537,61 @@ export default function App() {
     <Header onEnquire={()=>enquire()}/>
     <main>
       <section className="hero">
-        <img className="hero-image" src="/assets/images/marquis.webp" alt="Elegant furnished residence interior"/>
+        <img className="hero-image" src="/assets/images/marquis.webp" alt="Elegant furnished residence interior" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="100vw" fetchPriority="high" loading="eager" decoding="async"/>
         <div className="hero-shade"/>
         <div className="hero-content">
-          <span className="hero-kicker"><span/> EXTENDED-STAY RESIDENCES IN KENYA</span>
-          <h1>More than a stay.<br/><em>A place to settle in.</em></h1>
-          <p>Furnished residences for corporate assignments, expatriate relocations and remote professionals staying in Nairobi and Mombasa — from a few months to a year or longer.</p>
-          <div className="hero-actions"><button className="button button-gold" onClick={()=>enquire()}>Find your residence <ArrowUpRight size={17}/></button><a className="text-link light" href="#residences">Explore our residences <span>↓</span></a></div>
+          <span className="hero-kicker"><span/> PREMIUM SERVICED RESIDENCES IN KENYA</span>
+          <h1>Executive living.<br/><em>Thoughtfully serviced.</em></h1>
+          <p>Professionally managed furnished residences for executives, corporate travellers, expatriates and international professionals in Nairobi and Mombasa.</p>
+          <div className="hero-actions"><button className="button button-gold" onClick={()=>enquire()}>Find your residence <ArrowUpRight size={17}/></button><button className="hero-whatsapp" type="button" onClick={()=>openWhatsApp()}>WhatsApp us <MessageCircle size={16}/></button><a className="text-link light" href="#residences">Explore our residences <span>↓</span></a></div>
         </div>
-        <div className="hero-bottom"><span>NAIROBI&nbsp; · &nbsp;MOMBASA</span><span>STAYS FROM A FEW NIGHTS TO A YEAR+</span></div>
+        <div className="hero-bottom"><span>NAIROBI&nbsp; · &nbsp;MOMBASA</span><span>CORPORATE · EXECUTIVE · LONG STAY</span></div>
       </section>
 
       <section className="intro section-pad" id="about">
         <div className="intro-label"><span className="eyebrow">THE HOUSE OF AMELIA DIFFERENCE</span><span className="intro-line"/></div>
-        <div className="intro-copy"><h2>More than a place to stay.<br/><em>A place to settle in.</em></h2><p>Whether you are arriving for a new role, managing a project, relocating with family or taking time by the coast, we make the transition feel effortless. Enjoy the privacy of your own furnished residence with the thoughtful support of a hospitality team.</p><a className="text-link" href="#experience">Discover the experience <ArrowUpRight size={16}/></a></div>
+        <div className="intro-copy"><h2>More than a place to stay.<br/><em>A professional home in Kenya.</em></h2><p>Whether you are arriving for an executive assignment, relocating to Kenya, supporting an international team or extending a business stay, House of Amelia provides the privacy of a residence with the consistency and support of professional hospitality.</p><a className="text-link" href="#experience">Discover the experience <ArrowUpRight size={16}/></a></div>
       </section>
 
       <section className="residences section-pad" id="residences">
-        <div className="section-heading"><div><span className="eyebrow">THE RESIDENCE COLLECTION</span><h2>Find your place<br/><em>in Kenya.</em></h2></div><p>Distinctive homes in two sought-after destinations, each designed to make everyday living feel considered and comfortable.</p></div>
+        <div className="section-heading"><div><span className="eyebrow">THE RESIDENCE COLLECTION</span><h2>Find your place<br/><em>in Kenya.</em></h2></div><p>A growing collection of premium residences in carefully selected Nairobi and coastal locations, designed for business, relocation, international travel and extended living.</p></div>
         <div className="residence-grid">{residences.map((r,i)=><article className={`residence-card ${i===0?'featured':''}`} key={r.id}>
-          <div className="residence-photo"><img src={r.image} alt={`Furnished residence interior for ${r.name}`} loading="lazy"/><span className="photo-tag">HOUSE OF AMELIA · {r.tag}</span></div>
+          <div className="residence-photo"><img src={r.image} alt={`Furnished residence interior for ${r.name}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async"/><span className="photo-tag">HOUSE OF AMELIA · {r.tag}</span></div>
           <div className="residence-info"><div className="location"><MapPin size={14}/>{r.location}</div><h3>{r.name}</h3><div className="residence-type">{r.type}</div><p>{r.description}</p><div className="feature-list">{r.features.map(f=><span key={f}><Check size={13}/>{f}</span>)}</div><div className="rate-row"><div><small>MONTHLY & EXTENDED-STAY RATES</small><strong>Quotation on request</strong><span className="monthly-note">Tailored rates for 1–12 months and longer</span></div></div><div className="residence-card-actions"><a className="text-link card-link" href={`/residences/${r.id === 'gemland-2br' ? 'gemland-executive-residence' : r.id === 'marquis-3br' ? 'the-marquis' : 'house-of-amelia-nyali'}/`}>View residence <ArrowRight size={15}/></a><button className="text-link card-link" onClick={()=>enquire(r.id)}>Enquire now <ArrowUpRight size={15}/></button></div></div>
         </article>)}</div>
         <p className="rate-disclaimer">Every quotation is tailored to the residence, dates, occupancy and length of stay. Corporate and extended-stay arrangements are available on request.</p>
       </section>
 
       <section className="corporate" id="corporate">
-        <div className="corporate-image"><img src="/assets/images/corporate-accommodation.svg" alt="Comfortable furnished apartment living area" loading="lazy"/><div className="image-caption">YOUR OWN SPACE. OUR THOUGHTFUL SUPPORT.</div></div>
-        <div className="corporate-copy"><span className="eyebrow">FOR BUSINESS & RELOCATION</span><h2>A better base for<br/><em>work and life.</em></h2><p>Accommodation should be the easiest part of a work assignment or relocation. We help organisations place employees, consultants and visiting teams in furnished residences, with tailored arrangements for stays of one month, six months or longer.</p>
-          <div className="corporate-points"><div><Building2/><span><b>Corporate accommodation</b><small>Practical stays for teams, consultants and visiting executives.</small></span></div><div><Globe2/><span><b>Relocation & expatriate stays</b><small>A comfortable landing place while you make Kenya home.</small></span></div><div><CalendarDays/><span><b>Flexible durations</b><small>Nightly, monthly and longer-term arrangements.</small></span></div></div>
-          <button className="button button-dark" onClick={()=>enquire(undefined,true)}>Discuss corporate accommodation <ArrowUpRight size={17}/></button>
+        <div className="corporate-image"><img src="/assets/images/cityview.webp" alt="Private apartment balcony overlooking the city at dusk" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 900px) 100vw, 50vw" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/assets/images/corporate-accommodation.svg"; }}/><div className="image-caption">YOUR OWN SPACE. OUR THOUGHTFUL SUPPORT.</div></div>
+        <div className="corporate-copy"><span className="eyebrow">FOR CORPORATE, INTERNATIONAL & RELOCATION</span><h2>A better base for<br/><em>business and living.</em></h2><p>Accommodation should be the easiest part of an assignment or relocation. We provide furnished residences for companies, international organisations, international professionals, consultants and visiting executives, with tailored arrangements for short, medium and extended stays.</p>
+          <div className="corporate-points"><div><Building2/><span><b>Corporate accommodation</b><small>Professional accommodation for teams, consultants and visiting executives.</small></span></div><div><Globe2/><span><b>Relocation & expatriate stays</b><small>A discreet, comfortable base for relocation and international assignments.</small></span></div><div><CalendarDays/><span><b>Flexible durations</b><small>Short, medium and extended-stay arrangements.</small></span></div></div>
+          <div className="corporate-actions"><button className="button button-dark" onClick={()=>enquire(undefined,true)}>Discuss corporate & international accommodation <ArrowUpRight size={17}/></button><button className="corporate-whatsapp" type="button" onClick={()=>openWhatsApp('Hello House of Amelia, I would like to discuss corporate accommodation for my team.')}>WhatsApp corporate enquiries <MessageCircle size={16}/></button></div>
+        </div>
+      </section>
+
+      <section className="locations section-pad" id="locations">
+        <div className="section-heading"><div><span className="eyebrow">OUR LOCATIONS</span><h2>Live well in<br/><em>Kenya.</em></h2></div><p>Choose a professionally managed residence in Nairobi for business, relocation and extended assignments, or settle into our coastal residence in Nyali, Mombasa.</p></div>
+        <div className="location-grid">
+          <a href="/serviced-apartments-nairobi/"><span className="eyebrow">NAIROBI</span><h3>Business & executive living</h3><p>Furnished residences for corporate travellers, executives, expatriates, consultants and international professionals.</p><span className="text-link">Explore Nairobi residences <ArrowRight size={15}/></span></a>
+          <a href="/serviced-apartments-nyali/"><span className="eyebrow">MOMBASA · NYALI</span><h3>Coastal serviced living</h3><p>A comfortable coastal base for international travel, family stays, business visits and longer arrangements.</p><span className="text-link">Explore Nyali residence <ArrowRight size={15}/></span></a>
         </div>
       </section>
 
       <section className="experience section-pad" id="experience">
-        <div className="section-heading"><div><span className="eyebrow">THE DETAILS THAT MAKE A DIFFERENCE</span><h2>Comfort, with<br/><em>care built in.</em></h2></div><p>Settle into a residence that feels ready for real life, with useful services and a responsive point of contact throughout your stay.</p></div>
+        <div className="section-heading"><div><span className="eyebrow">THE HOUSE OF AMELIA STANDARD</span><h2>Comfort, with<br/><em>care built in.</em></h2></div><p>Settle into a residence prepared for professional life, with practical amenities, dependable support and a responsive local hospitality team.</p></div>
         <div className="service-grid">
           <div><Wifi/><h3>Connected living</h3><p>Wi-Fi to help you stay productive, connected and comfortable.</p></div>
           <div><Sparkles/><h3>Housekeeping</h3><p>Housekeeping support to help keep your home feeling fresh.</p></div>
           <div><CheckCircle2/><h3>Utilities</h3><p>Utilities included as part of the agreed accommodation arrangement.</p></div>
           <div><Plane/><h3>Airport transfers</h3><p>Airport transfer arrangements available on request.</p></div>
-          <div><BriefcaseBusiness/><h3>Corporate invoicing</h3><p>Business-friendly invoicing for eligible corporate bookings.</p></div>
+          <div><BriefcaseBusiness/><h3>Corporate invoicing</h3><p>Corporate invoicing for eligible organisational bookings.</p></div>
           <div><Clock3/><h3>Flexible stay durations</h3><p>Nightly, monthly and longer-term arrangements to suit your plans.</p></div>
         </div>
       </section>
 
       <section className="longstay">
-        <div className="longstay-inner"><span className="eyebrow">STAY A LITTLE LONGER</span><h2>Stay for six months.<br/><em>Feel at home for longer.</em></h2><p>For corporate placements, relocation and remote work, discover a furnished home with the space and practical support to make everyday life in Kenya feel settled. Ask us for a monthly or six-month-plus quotation.</p><button className="button button-gold" onClick={()=>enquire()}>Request a monthly rate <ArrowUpRight size={17}/></button></div>
+        <div className="longstay-inner"><span className="eyebrow">STAY A LITTLE LONGER</span><h2>Stay for six months.<br/><em>Feel at home for longer.</em></h2><p>For corporate placements, international assignments, relocation and international work, discover a furnished residence with the space, privacy and practical support to make life in Kenya feel settled. Ask us for a monthly or six-month-plus quotation.</p><button className="button button-gold" onClick={()=>enquire()}>Request a monthly rate <ArrowUpRight size={17}/></button></div>
         <div className="longstay-note"><Clock3/><span>Flexible stay arrangements<br/>tailored to your requirements</span></div>
       </section>
 
@@ -562,12 +601,12 @@ export default function App() {
       </section>
 
       <section className="closing">
-        <img src="/assets/images/balcony1.webp" alt="A welcoming residence setting" loading="lazy"/><div className="closing-overlay"/>
-        <div><span className="eyebrow">HOUSE OF AMELIA</span><h2>Your next chapter<br/><em>starts here.</em></h2><p>Tell us where life is taking you. We’ll help you find a place to land.</p><button className="button button-gold" onClick={()=>enquire()}>Make an enquiry <ArrowUpRight size={17}/></button></div>
+        <img src="/assets/images/balcony1.webp" alt="A welcoming residence setting" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="100vw" loading="lazy" decoding="async"/><div className="closing-overlay"/>
+        <div><span className="eyebrow">HOUSE OF AMELIA</span><h2>A better way to<br/><em>live in Kenya.</em></h2><p>Tell us where work or life is taking you. We’ll help you find a residence that fits.</p><button className="button button-gold" onClick={()=>enquire()}>Make an enquiry <ArrowUpRight size={17}/></button></div>
       </section>
     </main>
     <footer className="footer">
-      <div className="footer-main"><div className="footer-brand"><a className="brand brand-footer" href="#top"><img className="brand-logo" src="/assets/hoa-logo.png" alt="House of Amelia logo"/><span>HOUSE <i>of</i> AMELIA</span><small>PREMIUM SERVICED ACCOMMODATION</small></a><p>Furnished residences for corporate assignments, expatriate relocations and extended stays in Nairobi and Mombasa.</p></div>
+      <div className="footer-main"><div className="footer-brand"><a className="brand brand-footer" href="#top"><img className="brand-logo" src="/assets/hoa-logo.png" alt="House of Amelia logo" width="43" height="43" decoding="async"/><span>HOUSE <i>of</i> AMELIA</span><small>PREMIUM SERVICED RESIDENCES</small></a><p>Premium furnished residences for executives, corporate travellers, expatriates and international professionals in Nairobi and Mombasa.</p></div>
         <div><h4>Explore</h4><a href="#residences">Our residences</a><a href="/serviced-apartments-nairobi/">Serviced apartments Nairobi</a><a href="/executive-serviced-apartments-nairobi/">Executive apartments</a><a href="/corporate-accommodation-nairobi/">Corporate accommodation</a><a href="/long-term-serviced-apartments-nairobi/">Long stays</a></div>
         <div><h4>Destinations</h4><a href="/serviced-apartments-nairobi/">Nairobi</a><a href="/furnished-apartments-kileleshwa/">Kileleshwa</a><a href="/serviced-apartments-nyali/">Nyali, Mombasa</a></div>
         <div><h4>Get in touch</h4><a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noreferrer"><MessageCircle size={15}/> WhatsApp us</a><a href="tel:+254112415949"><Phone size={15}/> +254 112 415 949</a><button onClick={()=>enquire()}>Send an enquiry <ArrowUpRight size={15}/></button></div>
