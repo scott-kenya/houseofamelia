@@ -18,8 +18,8 @@ const app = (
   </StrictMode>
 )
 
-// Residence pages are prerendered from this exact React tree, so hydrate them
-// in place rather than clearing the server-rendered markup and painting it again.
+// SEO landing pages and residence pages are prerendered from this exact React
+// tree, so hydrate in place instead of clearing server-rendered markup.
 if (root.dataset.reactPrerender === 'true') {
   hydrateRoot(root, app)
 } else {
