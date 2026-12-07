@@ -463,7 +463,6 @@ const residencePages = {
     facts:[['Bedrooms','2'],['Residence type','Furnished residence'],['Location','Westlands, Nairobi'],['Stay options','Short, monthly & extended stays']],
     intro:'A fully furnished two-bedroom apartment for professionals, relocating guests, couples and families seeking a comfortable Nairobi base for a short visit or an extended assignment.',
     images:[['/assets/images/living.webp','Living area'],['/assets/images/bedroom2.webp','Bedroom'],['/assets/images/kitchen.webp','Kitchen'],['/assets/images/pool.webp','Swimming pool'],['/assets/images/dinning.webp','Dining area']],
-    galleryNote:'Some Nairobi gallery imagery is illustrative and has not yet been verified against the exact apartment. Please request current photographs and confirm the room layout and facility access before booking.',
     images:[['/assets/images/Sittingroom.webp','Living area'],['/assets/images/MasterBedroom.webp','Bedroom'],['/assets/images/Diningroom.webp','Kitchen'],['/assets/images/HOA_Pool.webp','Swimming pool'],['/assets/images/Office space.webp','Dining area']],
     features:['Two-bedroom furnished apartment','Swimming pool access','Wi-Fi and Smart TV','Washer and dryer','Smoke and carbon monoxide detectors','Housekeeping and utilities'],
     note:'Monthly and corporate rates are available on request. Confirm exact inclusions and availability for your dates.'
@@ -473,7 +472,6 @@ const residencePages = {
     facts:[['Bedrooms','3'],['Residence type','Executive residence'],['Location','Nairobi, Kenya'],['Workspace','Dedicated office / workspace']],
     intro:'A spacious three-bedroom executive residence designed for guests who value privacy, room to settle in and a dedicated office or workspace for working while in Nairobi.',
     images:[['/assets/images/marquis.webp','Living area'],['/assets/images/Pool.webp','Swimming pool'],['/assets/images/Golf.webp','Rooftop garden'],['/assets/images/Playground.webp','Children’s playground'],['/assets/images/Games%20Lounge.webp','Building games lounge'],['/assets/images/Gym.webp','Building fitness centre'],['/assets/images/movietheatre.webp','Building cinema']],
-    galleryNote:'Some Nairobi gallery imagery is illustrative or depicts shared building facilities rather than private rooms. Please request current photographs and confirm which facilities are available to your booking before making a reservation.',
     features:['Three-bedroom executive residence','Dedicated office / workspace','Swimming pool access','Wi-Fi and Smart TV','Washer and dryer','Housekeeping, utilities and corporate invoicing'],
     note:'Monthly and corporate rates are available on request. Confirm exact inclusions and availability for your dates.'
   },
