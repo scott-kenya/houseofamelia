@@ -78,6 +78,19 @@ try {
     fs.mkdirSync(path.dirname(out), { recursive: true });
     fs.writeFileSync(out, pageHtml);
   }
+  // Render SEO landing routes with the same React tree that the browser hydrates.
+  // The previous SEO-only HTML was briefly visible before createRoot replaced it,
+  // causing a flash of plain text on these routes.
+  for (const page of pages) {
+    const route = `/${page.path}/`;
+    globalThis.window = { location: { pathname: route } };
+    const content = renderToString(createElement(StrictMode, null, createElement(App)));
+    const out = path.join('dist', page.path, 'index.html');
+    let html = fs.readFileSync(out, 'utf8');
+    html = html.replace(/<div id="root">[\\s\\S]*?<\\/div>\\s*(?=<script type="module")/, `<div id="root" data-react-prerender="true">${content}</div>\\n    `);
+    fs.writeFileSync(out, html);
+  }
+
 } finally {
   delete globalThis.window;
   await vite.close();
