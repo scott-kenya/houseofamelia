@@ -266,3 +266,32 @@
 .corporate-landing .seo-content-intro h2{max-width:720px}
 .corporate-landing .seo-content-intro>p{max-width:760px}
 @media(max-width:700px){.corporate-landing .seo-hero{background-position:62% center}.corporate-landing .seo-hero-inner{padding:0}.corporate-landing .seo-hero::before{background:linear-gradient(180deg,#102d28ee,#173c36d9)}}
+
+/* Image performance and layout stability */
+.hero-image,
+.corporate-image img,
+.closing > img,
+.residence-photo img,
+.detail-hero > img,
+.detail-gallery-grid img {
+  display:block;
+  max-width:100%;
+}
+.residence-photo,
+.corporate-image,
+.closing,
+.detail-hero > img,
+.detail-gallery-grid figure {
+  overflow:hidden;
+}
+.residence-photo { aspect-ratio: 16 / 10; }
+.residence-photo img { width:100%; height:100%; object-fit:cover; }
+.corporate-image img { width:100%; height:100%; object-fit:cover; }
+.closing > img { width:100%; height:100%; object-fit:cover; }
+.detail-hero > img { aspect-ratio: 4 / 3; }
+.detail-gallery-grid figure { aspect-ratio: 4 / 3; }
+.detail-gallery-grid figure:first-child { aspect-ratio: 16 / 10; }
+.detail-gallery-grid img { width:100%; height:100%; object-fit:cover; }
+@media(max-width:760px){
+  .detail-hero > img { aspect-ratio: 16 / 10; }
+}
