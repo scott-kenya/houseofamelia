@@ -11,6 +11,12 @@ const ENQUIRY_ENDPOINT = import.meta.env.VITE_ENQUIRY_ENDPOINT || '';
 
 const GA4_MEASUREMENT_ID = 'G-24LLME0GBN';
 
+function openWhatsApp(message = 'Hello House of Amelia, I would like to enquire about a stay.') {
+  if (typeof window === 'undefined') return;
+  if (typeof window.gtag === 'function') window.gtag('event', 'whatsapp_click', { lead_source: 'direct_whatsapp_cta' });
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+}
+
 // Reserve space for large photography before images arrive to reduce layout shift.
 const IMAGE_WIDTH = 1600;
 const IMAGE_HEIGHT = 1067;
@@ -527,7 +533,7 @@ export default function App() {
           <span className="hero-kicker"><span/> PREMIUM SERVICED RESIDENCES IN KENYA</span>
           <h1>Executive living.<br/><em>Thoughtfully serviced.</em></h1>
           <p>Professionally managed furnished residences for executives, corporate travellers, expatriates and international professionals in Nairobi and Mombasa.</p>
-          <div className="hero-actions"><button className="button button-gold" onClick={()=>enquire()}>Find your residence <ArrowUpRight size={17}/></button><a className="text-link light" href="#residences">Explore our residences <span>↓</span></a></div>
+          <div className="hero-actions"><button className="button button-gold" onClick={()=>enquire()}>Find your residence <ArrowUpRight size={17}/></button><button className="hero-whatsapp" type="button" onClick={()=>openWhatsApp()}>WhatsApp us <MessageCircle size={16}/></button><a className="text-link light" href="#residences">Explore our residences <span>↓</span></a></div>
         </div>
         <div className="hero-bottom"><span>NAIROBI&nbsp; · &nbsp;MOMBASA</span><span>CORPORATE · EXECUTIVE · LONG STAY</span></div>
       </section>
@@ -550,7 +556,7 @@ export default function App() {
         <div className="corporate-image"><img src="/assets/images/cityview.webp" alt="Private apartment balcony overlooking the city at dusk" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 900px) 100vw, 50vw" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/assets/images/corporate-accommodation.svg"; }}/><div className="image-caption">YOUR OWN SPACE. OUR THOUGHTFUL SUPPORT.</div></div>
         <div className="corporate-copy"><span className="eyebrow">FOR CORPORATE, INTERNATIONAL & RELOCATION</span><h2>A better base for<br/><em>business and living.</em></h2><p>Accommodation should be the easiest part of an assignment or relocation. We provide furnished residences for companies, international organisations, international professionals, consultants and visiting executives, with tailored arrangements for short, medium and extended stays.</p>
           <div className="corporate-points"><div><Building2/><span><b>Corporate accommodation</b><small>Professional accommodation for teams, consultants and visiting executives.</small></span></div><div><Globe2/><span><b>Relocation & expatriate stays</b><small>A discreet, comfortable base for relocation and international assignments.</small></span></div><div><CalendarDays/><span><b>Flexible durations</b><small>Short, medium and extended-stay arrangements.</small></span></div></div>
-          <button className="button button-dark" onClick={()=>enquire(undefined,true)}>Discuss corporate & international accommodation <ArrowUpRight size={17}/></button>
+          <div className="corporate-actions"><button className="button button-dark" onClick={()=>enquire(undefined,true)}>Discuss corporate & international accommodation <ArrowUpRight size={17}/></button><button className="corporate-whatsapp" type="button" onClick={()=>openWhatsApp('Hello House of Amelia, I would like to discuss corporate accommodation for my team.')}>WhatsApp corporate enquiries <MessageCircle size={16}/></button></div>
         </div>
       </section>
 
