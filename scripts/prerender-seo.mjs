@@ -30,7 +30,7 @@ for (const page of pages) {
     .replace(/<meta property="og:description" content="[^"]*"\s*\/>/, `<meta property="og:description" content="${page.description}" />`)
     .replace(/<meta property="og:url" content="[^"]*"\s*\/>/, '<meta property="og:url" content="' + canonical + '" />')
     .replace('<meta name="twitter:card" content="summary_large_image" />', '<meta name="twitter:card" content="summary_large_image" /><meta name="twitter:title" content="' + page.title + '" /><meta name="twitter:description" content="' + page.description + '" /><meta name="twitter:image" content="https://www.houseofamelia.co.ke/assets/images/hero-living.webp" />')
-    .replace('<div id="root"></div>', `<div id="root">${content}</div>`);
+    .replace('<div id="root"></div>', '<div id="root"><!--REACT_PRERENDER_ROOT--></div>');
   const graph = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebPage', name: page.title, description: page.description, url: canonical, isPartOf: { '@type': 'WebSite', name: 'House of Amelia', url: 'https://www.houseofamelia.co.ke/' } },
     breadcrumbs(page.title, canonical),
@@ -87,7 +87,8 @@ try {
     const content = renderToString(createElement(StrictMode, null, createElement(App)));
     const out = path.join('dist', page.path, 'index.html');
     let html = fs.readFileSync(out, 'utf8');
-    html = html.replace(/<div id="root">[\s\S]*<\/div>\s*(?=<script type="module")/, `<div id="root" data-react-prerender="true">${content}</div>\n    `);
+    html = html.replace('<div id="root">', '<div id="root" data-react-prerender="true">');
+    html = html.replace('<!--REACT_PRERENDER_ROOT-->', content);
     fs.writeFileSync(out, html);
   }
 
