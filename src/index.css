@@ -252,3 +252,17 @@
 .corporate-process b{font:500 11px Inter,Arial,sans-serif;color:#9b8053;letter-spacing:.08em}
 @media(max-width:1000px){.corporate-benefit-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){.corporate-benefit-grid{grid-template-columns:1fr;margin-top:28px}.corporate-benefit-grid article{min-height:0}.corporate-process{grid-template-columns:1fr;gap:14px}.corporate-enquiry-details{gap:10px}}
+
+
+/* Premium corporate page presentation */
+.corporate-landing .seo-hero{position:relative;overflow:hidden;background:#173c36 url('/assets/images/cityview.webp') center/cover no-repeat}
+.corporate-landing .seo-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#102d28ee 0%,#173c36d9 48%,#173c36a8 100%)}
+.corporate-landing .seo-hero-inner{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:15px 0}
+.corporate-landing .seo-hero h1{max-width:780px}
+.corporate-landing .seo-hero p{max-width:700px;color:#e3e9e3}
+.corporate-landing .hero-actions{margin-top:30px}
+.corporate-landing .seo-content{background:#f7f5ef}
+.corporate-landing .seo-content-intro{max-width:920px}
+.corporate-landing .seo-content-intro h2{max-width:720px}
+.corporate-landing .seo-content-intro>p{max-width:760px}
+@media(max-width:700px){.corporate-landing .seo-hero{background-position:62% center}.corporate-landing .seo-hero-inner{padding:0}.corporate-landing .seo-hero::before{background:linear-gradient(180deg,#102d28ee,#173c36d9)}}
