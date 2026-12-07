@@ -306,3 +306,113 @@
   content-visibility: auto;
   contain-intrinsic-size: 0 720px;
 }
+
+
+/* Final responsive polish: keep secondary pages and enquiry layouts stable on
+   narrow screens and prevent typography/buttons from forcing horizontal overflow. */
+html, body, #root { max-width: 100%; overflow-x: hidden; }
+
+.detail-hero .button,
+.seo-hero .button,
+.corporate-copy .button { max-width: 100%; }
+
+@media (max-width: 900px) {
+  .detail-price {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .detail-price strong {
+    font-size: 25px;
+  }
+  .detail-price small {
+    grid-column: auto;
+  }
+  .detail-information aside {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .seo-page { padding-top: 68px; }
+  .seo-hero {
+    min-height: 460px;
+    padding: 78px 23px 58px;
+  }
+  .seo-hero h1 {
+    font-size: clamp(39px, 11vw, 50px);
+    margin: 18px 0;
+  }
+  .seo-hero > p {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .seo-content,
+  .corporate-enquiry {
+    gap: 34px;
+  }
+  .seo-content-intro h2,
+  .seo-properties > h2,
+  .seo-faq > h2,
+  .seo-cta h2 {
+    font-size: 39px;
+  }
+  .seo-property-grid article > div {
+    padding: 20px;
+  }
+  .detail-hero > div {
+    padding: 48px 23px 55px;
+  }
+  .detail-hero h1 {
+    font-size: clamp(39px, 10vw, 52px);
+  }
+  .detail-hero > div > p {
+    font-size: 14px;
+  }
+  .detail-hero .button {
+    width: 100%;
+  }
+  .detail-gallery-grid figure:first-child img {
+    height: 235px;
+  }
+  .detail-gallery-grid img {
+    height: 145px;
+  }
+  .detail-information aside {
+    padding: 25px 22px;
+  }
+  .analytics-consent {
+    max-height: calc(100svh - 24px);
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 390px) {
+  .hero-content {
+    margin-left: 20px;
+    margin-right: 20px;
+  }
+  .hero h1 {
+    font-size: 40px;
+  }
+  .hero-kicker {
+    align-items: flex-start;
+    line-height: 1.45;
+  }
+  .hero-bottom {
+    flex-wrap: wrap;
+  }
+  .detail-gallery-grid {
+    grid-template-columns: 1fr;
+  }
+  .detail-gallery-grid figure:first-child {
+    grid-column: auto;
+  }
+  .detail-gallery-grid figure:first-child img,
+  .detail-gallery-grid img {
+    height: 220px;
+  }
+  .enquiry-modal {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
