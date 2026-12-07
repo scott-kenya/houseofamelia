@@ -209,7 +209,7 @@
 .seo-nightly-rate{display:flex;flex-direction:column;gap:4px;border-top:1px solid #e5e2d9;padding-top:12px}
 .seo-nightly-rate strong{font:400 18px 'Playfair Display',serif;color:#29453a}
 .seo-nightly-rate span{font-size:10px;color:#858980}
-@media(max-width:800px){.corporate-enquiry{grid-template-columns:1fr;gap:35px}.corporate-enquiry-details{grid-template-columns:1fr}.corporate-enquiry-details article,.corporate-enquiry-details article:last-child{grid-column:auto;min-height:0}}
+@media(max-width:800px){.enquiry-actions .button-wide{width:100%}.corporate-enquiry{grid-template-columns:1fr;gap:35px}.corporate-enquiry-details{grid-template-columns:1fr}.corporate-enquiry-details article,.corporate-enquiry-details article:last-child{grid-column:auto;min-height:0}}
 
 
 /* Optional analytics consent */
@@ -429,3 +429,8 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
     padding-right: 18px;
   }
 }
+
+
+/* Enquiry date layout */
+.enquiry-dates-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:800px){.enquiry-dates-grid{grid-template-columns:1fr}}
