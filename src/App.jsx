@@ -266,7 +266,7 @@ function EnquiryModal({ open, onClose, selected, corporateMode = false }) {
         </div>
         <label>{isCorporate ? "Preferred residence / location" : "Preferred residence"}<select value={property} onChange={e=>setProperty(e.target.value)}>{residences.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         <label>{isCorporate ? "Purpose of assignment" : "Purpose of stay"}<select value={purpose} onChange={e=>setPurpose(e.target.value)}><option>Corporate assignment</option><option>Relocation / expatriate stay</option><option>Remote work / digital nomad</option><option>Family / personal stay</option><option>Leisure / holiday</option><option>Other</option></select></label>
-        <div className="form-grid">
+        <div className="form-grid enquiry-dates-grid">
           <label>Arrival date<input type="date" min={localToday} value={arrival} onChange={e=>{setArrival(e.target.value); if (checkOut && e.target.value >= checkOut) setCheckOut('')}}/></label><label>Departure date<input type="date" min={arrival || localToday} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
           <label>Expected stay<select value={duration} onChange={e=>setDuration(e.target.value)}><option>1–3 nights</option><option>4–7 nights</option><option>1–4 weeks</option><option>1–3 months</option><option>3–6 months</option><option>6–12 months</option><option>12 months or more</option><option>Flexible / not sure</option></select></label>
         </div>
