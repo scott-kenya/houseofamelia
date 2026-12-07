@@ -130,6 +130,7 @@ function EnquiryModal({ open, onClose, selected, corporateMode = false }) {
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
   const [phone, setPhone] = useState('');
+  const [checkOut, setCheckOut] = useState('');
   const [rooms, setRooms] = useState('1');
   const [billing, setBilling] = useState('To be discussed');
   const [notes, setNotes] = useState('');
@@ -188,6 +189,7 @@ function EnquiryModal({ open, onClose, selected, corporateMode = false }) {
       residenceName: chosen?.name || property,
       destination: chosen?.location || 'Nairobi, Kenya',
       arrivalDate: arrival || 'Flexible',
+      departureDate: checkOut || 'Flexible',
       stayDuration: duration,
       guests: Number(guests),
       roomsRequired: isCorporate ? Number(rooms) : 1,
@@ -205,6 +207,7 @@ function EnquiryModal({ open, onClose, selected, corporateMode = false }) {
       `Residence: ${lead.residenceName}`,
       `Destination: ${lead.destination}`,
       `Preferred arrival: ${lead.arrivalDate}`,
+      `Preferred departure: ${lead.departureDate}`,
       `Purpose of stay: ${purpose}`,
       `Length of stay: ${duration}`,
       `Guests / occupants: ${guests}`,
@@ -264,7 +267,7 @@ function EnquiryModal({ open, onClose, selected, corporateMode = false }) {
         <label>{isCorporate ? "Preferred residence / location" : "Preferred residence"}<select value={property} onChange={e=>setProperty(e.target.value)}>{residences.map(r=><option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
         <label>{isCorporate ? "Purpose of assignment" : "Purpose of stay"}<select value={purpose} onChange={e=>setPurpose(e.target.value)}><option>Corporate assignment</option><option>Relocation / expatriate stay</option><option>Remote work / digital nomad</option><option>Family / personal stay</option><option>Leisure / holiday</option><option>Other</option></select></label>
         <div className="form-grid">
-          <label>Arrival date<input type="date" min={localToday} value={arrival} onChange={e=>setArrival(e.target.value)}/></label>
+          <label>Arrival date<input type="date" min={localToday} value={arrival} onChange={e=>{setArrival(e.target.value); if (checkOut && e.target.value >= checkOut) setCheckOut('')}}/></label><label>Departure date<input type="date" min={arrival || localToday} value={checkOut} onChange={e=>setCheckOut(e.target.value)}/></label>
           <label>Expected stay<select value={duration} onChange={e=>setDuration(e.target.value)}><option>1–3 nights</option><option>4–7 nights</option><option>1–4 weeks</option><option>1–3 months</option><option>3–6 months</option><option>6–12 months</option><option>12 months or more</option><option>Flexible / not sure</option></select></label>
         </div>
         <div className="form-grid">
