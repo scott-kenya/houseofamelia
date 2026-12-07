@@ -27,18 +27,41 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "LodgingBusiness",
-        "name": "House of Amelia",
-        "url": "https://www.houseofamelia.co.ke/",
-        "description": "Luxury serviced apartments and furnished residences in Nairobi and Nyali, Mombasa for corporate stays, executive travel, relocation, holidays and extended stays.",
-        "telephone": "+254112415949",
-        "areaServed": [
-          { "@type": "City", "name": "Nairobi" },
-          { "@type": "Place", "name": "Nyali, Mombasa" }
-        ],
-        "amenityFeature": [
-          { "@type": "LocationFeatureSpecification", "name": "Wi-Fi", "value": true },
-          { "@type": "LocationFeatureSpecification", "name": "Housekeeping", "value": true }
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://www.houseofamelia.co.ke/#organization",
+            "name": "House of Amelia",
+            "url": "https://www.houseofamelia.co.ke/",
+            "logo": "https://www.houseofamelia.co.ke/favicon-hoa.png",
+            "telephone": "+254112415949"
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://www.houseofamelia.co.ke/#website",
+            "url": "https://www.houseofamelia.co.ke/",
+            "name": "House of Amelia",
+            "publisher": { "@id": "https://www.houseofamelia.co.ke/#organization" },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "LodgingBusiness",
+            "@id": "https://www.houseofamelia.co.ke/#lodging",
+            "name": "House of Amelia",
+            "url": "https://www.houseofamelia.co.ke/",
+            "image": "https://www.houseofamelia.co.ke/assets/images/hero-living.webp",
+            "description": "Luxury serviced apartments and furnished residences in Nairobi and Nyali, Mombasa for corporate stays, executive travel, relocation, holidays and extended stays.",
+            "telephone": "+254112415949",
+            "areaServed": [
+              { "@type": "City", "name": "Nairobi" },
+              { "@type": "Place", "name": "Nyali, Mombasa" }
+            ],
+            "amenityFeature": [
+              { "@type": "LocationFeatureSpecification", "name": "Wi-Fi", "value": true },
+              { "@type": "LocationFeatureSpecification", "name": "Housekeeping", "value": true }
+            ],
+            "publisher": { "@id": "https://www.houseofamelia.co.ke/#organization" }
+          }
         ]
       }
     </script>
