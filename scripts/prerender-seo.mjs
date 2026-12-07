@@ -22,7 +22,6 @@ const residencePages = [
 
 for (const page of pages) {
   const canonical = `https://www.houseofamelia.co.ke/${page.path}/`;
-  const content = `<main class="seo-prerender"><header><p>HOUSE OF AMELIA · PREMIUM SERVICED ACCOMMODATION</p><h1>${page.h1}</h1><p>${page.intro}</p><p><a href="/">Explore House of Amelia</a> · <a href="/corporate-accommodation-nairobi/">Corporate accommodation</a> · <a href="/serviced-apartments-nyali/">Nyali residence</a></p></header>${page.sections.map(([h,p])=>`<section><h2>${h}</h2><p>${p}</p></section>`).join('')}<section><h2>Explore our residences</h2><p><a href="/serviced-apartments-nairobi/">Serviced apartments in Nairobi</a> · <a href="/executive-serviced-apartments-nairobi/">Executive apartments</a> · <a href="/furnished-apartments-kileleshwa/">Furnished apartments in Kileleshwa</a> · <a href="/long-term-serviced-apartments-nairobi/">Long-term stays</a></p><p>Contact House of Amelia on <a href="https://wa.me/254112415949">WhatsApp</a> to enquire about dates and rates.</p></section></main>`;
   let html = base.replace(/<title>.*?<\/title>/, `<title>${page.title}</title>`)
     .replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${page.description}" />`)
     .replace(/<link rel="canonical" href="[^"]*"\s*\/>/, `<link rel="canonical" href="${canonical}" />`)
