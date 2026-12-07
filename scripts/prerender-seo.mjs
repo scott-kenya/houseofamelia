@@ -87,7 +87,7 @@ try {
     const content = renderToString(createElement(StrictMode, null, createElement(App)));
     const out = path.join('dist', page.path, 'index.html');
     let html = fs.readFileSync(out, 'utf8');
-    html = html.replace(/<div id="root">[\\s\\S]*?<\\/div>\\s*(?=<script type="module")/, `<div id="root" data-react-prerender="true">${content}</div>\\n    `);
+    html = html.replace(/<div id="root">[\s\S]*<\/div>\s*(?=<script type="module")/, `<div id="root" data-react-prerender="true">${content}</div>\n    `);
     fs.writeFileSync(out, html);
   }
 
