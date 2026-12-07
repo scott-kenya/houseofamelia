@@ -309,7 +309,7 @@ function Header({onEnquire}) {
 const seoPages = {
   '/serviced-apartments-nairobi/': {
     title: 'Serviced Apartments in Nairobi | House of Amelia',
-    description: 'Explore premium furnished serviced apartments in Nairobi for executives, expatriates, corporate travellers and families. Nightly, monthly and extended stays.',
+    description: 'Premium furnished serviced apartments in Nairobi for executives, expatriates and corporate travellers. Enquire about monthly and six-month-plus stays.',
     eyebrow: 'NAIROBI RESIDENCE COLLECTION', heading: <>Serviced apartments in <em>Nairobi.</em></>,
     intro: 'Find a furnished home in Nairobi for a business trip, relocation, family visit or longer assignment. House of Amelia offers professionally supported residences with flexible nightly and monthly arrangements.',
     sections: [
@@ -321,7 +321,7 @@ const seoPages = {
   },
   '/executive-serviced-apartments-nairobi/': {
     title: 'Executive Serviced Apartments in Nairobi | House of Amelia',
-    description: 'Executive serviced accommodation in Nairobi for expatriates, consultants, senior professionals and business travellers. Furnished residences with flexible stays.',
+    description: 'Furnished executive apartments in Nairobi for expatriates, consultants and senior professionals. Ask about monthly and six-month-plus accommodation.',
     eyebrow: 'EXECUTIVE LIVING IN NAIROBI', heading: <>A more considered stay for <em>executives.</em></>,
     intro: 'When work brings you to Nairobi, your accommodation should support the way you live and work. House of Amelia offers furnished executive residences for short visits, relocations and extended professional assignments.',
     sections: [
@@ -333,7 +333,7 @@ const seoPages = {
   },
   '/furnished-apartments-kileleshwa/': {
     title: 'Furnished Apartments in Kileleshwa, Nairobi | House of Amelia',
-    description: 'Discover furnished executive apartments in Kileleshwa, Nairobi. Choose a two-bedroom Gemland apartment or The Marquis private residence for flexible stays.',
+    description: 'Explore furnished executive apartments in Kileleshwa, Nairobi, including Gemland and The Marquis. Enquire about monthly and six-month-plus stays.',
     eyebrow: 'KILELESHWA · NAIROBI', heading: <>Furnished apartments in <em>Kileleshwa.</em></>,
     intro: 'Looking for a furnished apartment in Kileleshwa for a work assignment, relocation or extended visit? House of Amelia offers two distinct Nairobi residences with flexible nightly and monthly stay options.',
     sections: [
@@ -344,8 +344,8 @@ const seoPages = {
     faqs: [['Are the Kileleshwa apartments fully furnished?', 'Yes. Both Nairobi residences are presented as furnished accommodation with living spaces and practical amenities for everyday stays.'], ['Do the apartments have laundry facilities?', 'Washer and dryer facilities are available at both Gemland Executive Residence and The Marquis.'], ['Can I stay for six months?', 'Longer stays are welcome for enquiry. Share your intended dates and duration to discuss availability and terms.']]
   },
   '/corporate-accommodation-nairobi/': {
-    title: 'Corporate & International Accommodation in Nairobi | House of Amelia',
-    description: 'Premium furnished residences in Nairobi for companies, executives, expatriates, consultants, international professionals and visiting teams. Flexible short, medium and extended stays with corporate quotations on request.',
+    title: 'Corporate Accommodation in Nairobi | House of Amelia',
+    description: 'Furnished corporate accommodation in Nairobi for employee relocations, consultants, project teams and visiting executives. Ask about monthly and six-month-plus placements and tailored corporate quotations.',
     eyebrow: 'CORPORATE · INTERNATIONAL · RELOCATION', heading: <>A professional home for <em>business in Kenya.</em></>,
     intro: 'House of Amelia provides professionally managed furnished residences for companies, international organisations, consultants, executives and professionals relocating or working in Kenya. We make it easier to arrange accommodation that feels like a home while supporting the practical needs of business travel and longer assignments.',
     corporate: true,
@@ -367,7 +367,7 @@ const seoPages = {
   },
   '/long-term-serviced-apartments-nairobi/': {
     title: 'Long-Term Serviced Apartments in Nairobi | House of Amelia',
-    description: 'Furnished long-term serviced apartments in Nairobi for stays of one month, six months or longer. Flexible monthly accommodation for relocations and work assignments.',
+    description: 'Furnished long-term apartments in Nairobi for relocations and work assignments of six months or longer. Ask about monthly rates, availability and tailored extended-stay arrangements.',
     eyebrow: 'MONTHLY & EXTENDED STAYS', heading: <>Stay longer. Feel <em>at home.</em></>,
     intro: 'For a new role, a relocation or a project that lasts beyond a few weeks, a furnished serviced apartment can offer the privacy and everyday comfort of home. House of Amelia considers monthly stays and longer arrangements in Nairobi.',
     sections: [
@@ -379,7 +379,7 @@ const seoPages = {
   },
   '/serviced-apartments-nyali/': {
     title: 'Serviced Apartments in Nyali, Mombasa | House of Amelia',
-    description: 'Stay in House of Amelia Nyali, a furnished coastal residence just a 2-minute walk from the beach. Nightly, monthly and extended stays in Mombasa.',
+    description: 'Discover a furnished coastal residence in Nyali, Mombasa, just two minutes from the beach. Enquire about monthly and extended stays, availability and tailored rates.',
     eyebrow: 'HOUSE OF AMELIA · NYALI', heading: <>A coastal stay in <em>Nyali.</em></>,
     intro: 'Discover a furnished coastal residence in Nyali, Mombasa, just a two-minute walk from the beach. House of Amelia Nyali is suited to family holidays, business visits and guests looking for a longer stay by the coast.',
     sections: [
@@ -459,7 +459,7 @@ function SeoLandingPage({ page, onEnquire }) {
 
 const residencePages = {
   '/residences/gemland-executive-residence/': {
-    id:'gemland-2br', title:'Gemland Executive Residence', subtitle:'A furnished two-bedroom apartment in Kileleshwa, Nairobi.', location:'Kileleshwa, Nairobi',
+    id:'gemland-2br', title:'Gemland Executive Residence', seoTitle:'Gemland Executive Residence, Kileleshwa | House of Amelia', seoDescription:'A furnished two-bedroom apartment in Kileleshwa, Nairobi for professionals, corporate stays and relocation. Ask about monthly and six-month-plus arrangements.', subtitle:'A furnished two-bedroom apartment in Kileleshwa, Nairobi.', location:'Kileleshwa, Nairobi',
     facts:[['Bedrooms','2'],['Residence type','Furnished apartment'],['Location','Kileleshwa, Nairobi'],['Stay options','Short, monthly & extended stays']],
     intro:'A fully furnished two-bedroom apartment for professionals, relocating guests, couples and families seeking a comfortable Nairobi base for a short visit or an extended assignment.',
     images:[['/assets/images/living.webp','Living area'],['/assets/images/bedroom2.webp','Bedroom'],['/assets/images/kitchen.webp','Kitchen'],['/assets/images/pool.webp','Swimming pool'],['/assets/images/dinning.webp','Dining area']],
@@ -469,7 +469,7 @@ const residencePages = {
     note:'Monthly and corporate rates are available on request. Confirm exact inclusions and availability for your dates.'
   },
   '/residences/the-marquis/': {
-    id:'marquis-3br', title:'The Marquis by House of Amelia', subtitle:'A three-bedroom executive residence with a dedicated workspace.', location:'Nairobi, Kenya',
+    id:'marquis-3br', title:'The Marquis by House of Amelia', seoTitle:'The Marquis | Executive Residence in Nairobi | House of Amelia', seoDescription:'A three-bedroom furnished executive residence in Nairobi with a dedicated workspace, suited to corporate assignments and extended stays. Enquire for tailored rates.', subtitle:'A three-bedroom executive residence with a dedicated workspace.', location:'Nairobi, Kenya',
     facts:[['Bedrooms','3'],['Residence type','Executive residence'],['Location','Nairobi, Kenya'],['Workspace','Dedicated office / workspace']],
     intro:'A spacious three-bedroom executive residence designed for guests who value privacy, room to settle in and a dedicated office or workspace for working while in Nairobi.',
     images:[['/assets/images/marquis.webp','Living area'],['/assets/images/Pool.webp','Swimming pool'],['/assets/images/Golf.webp','Rooftop garden'],['/assets/images/Playground.webp','Children’s playground'],['/assets/images/Games%20Lounge.webp','Building games lounge'],['/assets/images/Gym.webp','Building fitness centre'],['/assets/images/movietheatre.webp','Building cinema']],
@@ -478,7 +478,7 @@ const residencePages = {
     note:'Monthly and corporate rates are available on request. Confirm exact inclusions and availability for your dates.'
   },
   '/residences/house-of-amelia-nyali/': {
-    id:'nyali-house', title:'House of Amelia Nyali', subtitle:'A furnished coastal residence, just a two-minute walk from the beach.', location:'Nyali, Mombasa',
+    id:'nyali-house', title:'House of Amelia Nyali', seoTitle:'House of Amelia Nyali | Furnished Residence in Mombasa', seoDescription:'A furnished coastal residence in Nyali, Mombasa, a two-minute walk from the beach. Enquire about monthly and extended stays and tailored rates.', subtitle:'A furnished coastal residence, just a two-minute walk from the beach.', location:'Nyali, Mombasa',
     facts:[['Destination','Nyali, Mombasa'],['Setting','Coastal residence'],['Beach','2-minute walk'],['Stay options','Short, monthly & extended stays']],
     intro:'A furnished coastal residence for family holidays, business visits and longer stays in Mombasa. Enjoy the convenience of being just a two-minute walk from the beach.',
     images: [
@@ -497,8 +497,8 @@ function ResidenceDetailPage({page,onEnquire}) {
   useEffect(()=>{
     const base='https://www.houseofamelia.co.ke';
     const url=base+window.location.pathname;
-    const title=page.title+' | Furnished Extended-Stay Residence | House of Amelia';
-    const desc='Explore '+page.title+' in '+page.location+'. '+page.intro+' Monthly and extended-stay quotations available on request.';
+    const title=page.seoTitle || (page.title+' | Furnished Extended-Stay Residence | House of Amelia');
+    const desc=page.seoDescription || ('Explore '+page.title+' in '+page.location+'. '+page.intro+' Monthly and extended-stay quotations available on request.');
     document.title=title;
     const setMeta=(selector,attribute,value)=>{
       let node=document.head.querySelector(selector);
