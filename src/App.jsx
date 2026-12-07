@@ -282,7 +282,7 @@ function Header({onEnquire}) {
   const [scrolled,setScrolled]=useState(false),[menu,setMenu]=useState(false);
   useEffect(()=>{const fn=()=>setScrolled(window.scrollY>24);window.addEventListener('scroll',fn);fn();return()=>window.removeEventListener('scroll',fn)},[]);
   useEffect(()=>{if(!menu)return;const closeOnEscape=e=>e.key==='Escape'&&setMenu(false);window.addEventListener('keydown',closeOnEscape);return()=>window.removeEventListener('keydown',closeOnEscape)},[menu]);
-  const links=[['Residences','/#residences'],['Corporate & diplomatic','/corporate-accommodation-nairobi/'],['The experience','/#experience'],['About','/#about']];
+  const links=[['Residences','/#residences'],['Corporate & diplomatic','/corporate-accommodation-nairobi/'],['Long stays','/long-term-serviced-apartments-nairobi/'],['Locations','/#locations'],['About','/#about']];
   return <header className={`site-header ${scrolled?'scrolled':''}`}>
     <a className="brand" href="/" aria-label="House of Amelia home"><img className="brand-logo" src="/assets/hoa-logo.png" alt="House of Amelia logo"/><span>HOUSE <i>of</i> AMELIA</span><small>PREMIUM SERVICED RESIDENCES</small></a>
     <nav aria-label="Primary navigation" id="primary-navigation" className={menu?'nav-open':''}>{links.map(([t,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{t}</a>)}<button className="mobile-enquire" onClick={()=>{setMenu(false);onEnquire()}}>Enquire now <ArrowUpRight size={15}/></button></nav>
@@ -331,13 +331,13 @@ const seoPages = {
   },
   '/corporate-accommodation-nairobi/': {
     title: 'Corporate Accommodation in Nairobi | Furnished Executive Stays | House of Amelia',
-    description: 'Furnished corporate accommodation in Nairobi for employee relocations, consultants, project teams and visiting executives. Request tailored monthly and extended-stay quotations.',
-    eyebrow: 'CORPORATE STAYS · NAIROBI, KENYA', heading: <>A better base for <em>business in Nairobi.</em></>,
-    intro: 'Give employees, consultants and visiting teams a furnished place to live while they work in Nairobi. House of Amelia offers executive residences for project assignments, relocations and extended business stays, with tailored arrangements based on each traveller’s dates and requirements.',
+    description: 'Premium furnished accommodation in Nairobi for corporate travellers, executives, expatriates, diplomatic personnel and international organisations. Tailored short, medium and extended-stay arrangements.',
+    eyebrow: 'CORPORATE · DIPLOMATIC · INTERNATIONAL', heading: <>A professional base for <em>business in Nairobi.</em></>,
+    intro: 'House of Amelia provides professionally managed furnished residences for companies, diplomatic personnel, international organisations, consultants and visiting executives. Arrange a comfortable, discreet base for an assignment, relocation or extended stay in Nairobi.',
     corporate: true,
     sections: [
       ['Accommodation that works beyond the hotel room', 'Our Nairobi collection includes Gemland Executive Residence, a furnished two-bedroom apartment, and The Marquis by House of Amelia, a three-bedroom executive residence with a dedicated office or workspace. Both offer a private living environment for professionals who need room to work, rest and settle into the city.'],
-      ['A practical option for organisations and people teams', 'We welcome enquiries from HR and people teams, companies, NGOs, international organisations, embassies, relocation professionals and project managers arranging stays for employees or visiting personnel. Share the assignment details and we can discuss the most suitable residence and duration.'],
+      ['A practical option for organisations and people teams', 'We welcome enquiries from HR and people teams, companies, NGOs, international organisations, diplomatic missions, relocation professionals and project managers arranging stays for employees or visiting personnel. Share the assignment details and we can discuss the most suitable residence and duration.'],
       ['Support for a more settled stay', 'The residences include practical features such as Wi-Fi, Smart TV, housekeeping and utilities. Corporate invoicing can be discussed for eligible bookings, with the requirements and billing arrangements confirmed during the enquiry process.'],
       ['From one assignment to a longer placement', 'Whether you are arranging accommodation for one consultant or several members of a visiting team, tell us the preferred area, number of occupants, arrival date and expected length of stay. We will check availability and prepare a tailored quotation for the proposed arrangement.']
     ],
@@ -530,6 +530,14 @@ export default function App() {
         <div className="corporate-copy"><span className="eyebrow">FOR CORPORATE, DIPLOMATIC & RELOCATION</span><h2>A better base for<br/><em>business and living.</em></h2><p>Accommodation should be the easiest part of an assignment or relocation. We provide furnished residences for companies, embassies, diplomatic personnel, international organisations, consultants and visiting executives, with tailored arrangements for short, medium and extended stays.</p>
           <div className="corporate-points"><div><Building2/><span><b>Corporate accommodation</b><small>Professional accommodation for teams, consultants and visiting executives.</small></span></div><div><Globe2/><span><b>Relocation & expatriate stays</b><small>A discreet, comfortable base for relocation and international assignments.</small></span></div><div><CalendarDays/><span><b>Flexible durations</b><small>Short, medium and extended-stay arrangements.</small></span></div></div>
           <button className="button button-dark" onClick={()=>enquire(undefined,true)}>Discuss corporate & diplomatic accommodation <ArrowUpRight size={17}/></button>
+        </div>
+      </section>
+
+      <section className="locations section-pad" id="locations">
+        <div className="section-heading"><div><span className="eyebrow">OUR LOCATIONS</span><h2>Live well in<br/><em>Kenya.</em></h2></div><p>Choose a professionally managed residence in Nairobi for business, relocation and extended assignments, or settle into our coastal residence in Nyali, Mombasa.</p></div>
+        <div className="location-grid">
+          <a href="/serviced-apartments-nairobi/"><span className="eyebrow">NAIROBI</span><h3>Business & executive living</h3><p>Furnished residences for corporate travellers, executives, expatriates, consultants and international professionals.</p><span className="text-link">Explore Nairobi residences <ArrowRight size={15}/></span></a>
+          <a href="/serviced-apartments-nyali/"><span className="eyebrow">MOMBASA · NYALI</span><h3>Coastal serviced living</h3><p>A comfortable coastal base for international travel, family stays, business visits and longer arrangements.</p><span className="text-link">Explore Nyali residence <ArrowRight size={15}/></span></a>
         </div>
       </section>
 
