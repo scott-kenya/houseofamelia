@@ -11,6 +11,11 @@ const ENQUIRY_ENDPOINT = import.meta.env.VITE_ENQUIRY_ENDPOINT || '';
 
 const GA4_MEASUREMENT_ID = 'G-24LLME0GBN';
 
+// Reserve space for large photography before images arrive to reduce layout shift.
+const IMAGE_WIDTH = 1600;
+const IMAGE_HEIGHT = 1067;
+
+
 function loadGoogleAnalytics() {
   if (typeof window === 'undefined' || window.__hoaGaLoaded) return;
   window.__hoaGaLoaded = true;
@@ -498,8 +503,8 @@ function ResidenceDetailPage({page,onEnquire}) {
     return ()=>{const node=document.getElementById('residence-page-schema');if(node)node.remove();};
   },[page]);
   return <div id="top"><Header onEnquire={()=>onEnquire(page.id)}/><main className="residence-detail">
-    <section className="detail-hero"><div><span className="eyebrow">HOUSE OF AMELIA RESIDENCE COLLECTION</span><span className="location"><MapPin size={14}/>{page.location}</span><h1>{page.title}</h1><p>{page.subtitle}</p><div className="detail-price"><span>Monthly & extended-stay rates</span><strong>Quotation on request</strong><small>Tailored to your dates, occupancy and length of stay</small></div><button className="button button-gold" onClick={()=>onEnquire(page.id)}>Enquire about this residence <ArrowUpRight size={16}/></button></div><img src={page.images[0][0]} alt={`${page.title} – ${page.images[0][1]}`} fetchPriority="high" loading="eager" decoding="async"/></section>
-    <section className="detail-gallery section-pad"><div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the <em>residence.</em></h2></div><p>We are committed to ensuring your stay is comfortable and meets all of your needs.</p></div><div className="detail-gallery-grid">{page.images.filter(item=>Array.isArray(item)&&typeof item[0]==="string"&&item[0].trim()).map(([src,label])=><figure key={src}><img src={src} alt={`${page.title} – ${label||"Residence photograph"}`} loading="lazy" decoding="async"/></figure>)}</div></section>
+    <section className="detail-hero"><div><span className="eyebrow">HOUSE OF AMELIA RESIDENCE COLLECTION</span><span className="location"><MapPin size={14}/>{page.location}</span><h1>{page.title}</h1><p>{page.subtitle}</p><div className="detail-price"><span>Monthly & extended-stay rates</span><strong>Quotation on request</strong><small>Tailored to your dates, occupancy and length of stay</small></div><button className="button button-gold" onClick={()=>onEnquire(page.id)}>Enquire about this residence <ArrowUpRight size={16}/></button></div><img src={page.images[0][0]} alt={`${page.title} – ${page.images[0][1]}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 900px) 100vw, 55vw" fetchPriority="high" loading="eager" decoding="async"/></section>
+    <section className="detail-gallery section-pad"><div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the <em>residence.</em></h2></div><p>We are committed to ensuring your stay is comfortable and meets all of your needs.</p></div><div className="detail-gallery-grid">{page.images.filter(item=>Array.isArray(item)&&typeof item[0]==="string"&&item[0].trim()).map(([src,label])=><figure key={src}><img src={src} alt={`${page.title} – ${label||"Residence photograph"}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" loading="lazy" decoding="async"/></figure>)}</div></section>
     <section className="detail-information section-pad"><div><span className="eyebrow">THE DETAILS</span><h2>Comfort for the way<br/><em>you stay.</em></h2><p>{page.intro}</p><ul>{page.features.map(f=><li key={f}><Check size={15}/>{f}</li>)}</ul><p className="detail-note">{page.note}</p></div><aside><span className="eyebrow">PLAN YOUR STAY</span><h3>{page.title}</h3><p>Share your dates, number of guests and expected length of stay. We will confirm availability and provide a tailored quotation.</p><div className="detail-aside-rate">Monthly and extended-stay rates <strong>on request</strong></div><button className="button button-dark button-wide" onClick={()=>onEnquire(page.id)}>Check availability <ArrowUpRight size={16}/></button><a href="/#residences" className="text-link">Explore all residences <ArrowRight size={15}/></a></aside></section>
     <section className="detail-more"><span className="eyebrow">MORE FROM HOUSE OF AMELIA</span><h2>Explore our other <em>residences.</em></h2><div><a href="/residences/gemland-executive-residence/">Gemland Executive Residence <ArrowUpRight size={15}/></a><a href="/residences/the-marquis/">The Marquis <ArrowUpRight size={15}/></a><a href="/residences/house-of-amelia-nyali/">House of Amelia Nyali <ArrowUpRight size={15}/></a></div></section>
   </main><footer className="footer"><div className="footer-bottom"><a href="/">House of Amelia</a><span>NAIROBI · MOMBASA · KENYA</span></div></footer></div>;
@@ -516,7 +521,7 @@ export default function App() {
     <Header onEnquire={()=>enquire()}/>
     <main>
       <section className="hero">
-        <img className="hero-image" src="/assets/images/marquis.webp" alt="Elegant furnished residence interior" fetchPriority="high" loading="eager" decoding="async"/>
+        <img className="hero-image" src="/assets/images/marquis.webp" alt="Elegant furnished residence interior" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="100vw" fetchPriority="high" loading="eager" decoding="async"/>
         <div className="hero-shade"/>
         <div className="hero-content">
           <span className="hero-kicker"><span/> PREMIUM SERVICED RESIDENCES IN KENYA</span>
@@ -535,14 +540,14 @@ export default function App() {
       <section className="residences section-pad" id="residences">
         <div className="section-heading"><div><span className="eyebrow">THE RESIDENCE COLLECTION</span><h2>Find your place<br/><em>in Kenya.</em></h2></div><p>A growing collection of premium residences in carefully selected Nairobi and coastal locations, designed for business, relocation, international travel and extended living.</p></div>
         <div className="residence-grid">{residences.map((r,i)=><article className={`residence-card ${i===0?'featured':''}`} key={r.id}>
-          <div className="residence-photo"><img src={r.image} alt={`Furnished residence interior for ${r.name}`} loading="lazy"/><span className="photo-tag">HOUSE OF AMELIA · {r.tag}</span></div>
+          <div className="residence-photo"><img src={r.image} alt={`Furnished residence interior for ${r.name}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async"/><span className="photo-tag">HOUSE OF AMELIA · {r.tag}</span></div>
           <div className="residence-info"><div className="location"><MapPin size={14}/>{r.location}</div><h3>{r.name}</h3><div className="residence-type">{r.type}</div><p>{r.description}</p><div className="feature-list">{r.features.map(f=><span key={f}><Check size={13}/>{f}</span>)}</div><div className="rate-row"><div><small>MONTHLY & EXTENDED-STAY RATES</small><strong>Quotation on request</strong><span className="monthly-note">Tailored rates for 1–12 months and longer</span></div></div><div className="residence-card-actions"><a className="text-link card-link" href={`/residences/${r.id === 'gemland-2br' ? 'gemland-executive-residence' : r.id === 'marquis-3br' ? 'the-marquis' : 'house-of-amelia-nyali'}/`}>View residence <ArrowRight size={15}/></a><button className="text-link card-link" onClick={()=>enquire(r.id)}>Enquire now <ArrowUpRight size={15}/></button></div></div>
         </article>)}</div>
         <p className="rate-disclaimer">Every quotation is tailored to the residence, dates, occupancy and length of stay. Corporate and extended-stay arrangements are available on request.</p>
       </section>
 
       <section className="corporate" id="corporate">
-        <div className="corporate-image"><img src="/assets/images/cityview.webp" alt="Private apartment balcony overlooking the city at dusk" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/assets/images/corporate-accommodation.svg"; }}/><div className="image-caption">YOUR OWN SPACE. OUR THOUGHTFUL SUPPORT.</div></div>
+        <div className="corporate-image"><img src="/assets/images/cityview.webp" alt="Private apartment balcony overlooking the city at dusk" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 900px) 100vw, 50vw" loading="lazy" decoding="async" onError={event => { event.currentTarget.onerror = null; event.currentTarget.src = "/assets/images/corporate-accommodation.svg"; }}/><div className="image-caption">YOUR OWN SPACE. OUR THOUGHTFUL SUPPORT.</div></div>
         <div className="corporate-copy"><span className="eyebrow">FOR CORPORATE, INTERNATIONAL & RELOCATION</span><h2>A better base for<br/><em>business and living.</em></h2><p>Accommodation should be the easiest part of an assignment or relocation. We provide furnished residences for companies, international organisations, international professionals, consultants and visiting executives, with tailored arrangements for short, medium and extended stays.</p>
           <div className="corporate-points"><div><Building2/><span><b>Corporate accommodation</b><small>Professional accommodation for teams, consultants and visiting executives.</small></span></div><div><Globe2/><span><b>Relocation & expatriate stays</b><small>A discreet, comfortable base for relocation and international assignments.</small></span></div><div><CalendarDays/><span><b>Flexible durations</b><small>Short, medium and extended-stay arrangements.</small></span></div></div>
           <button className="button button-dark" onClick={()=>enquire(undefined,true)}>Discuss corporate & international accommodation <ArrowUpRight size={17}/></button>
@@ -580,7 +585,7 @@ export default function App() {
       </section>
 
       <section className="closing">
-        <img src="/assets/images/balcony1.webp" alt="A welcoming residence setting" loading="lazy" decoding="async"/><div className="closing-overlay"/>
+        <img src="/assets/images/balcony1.webp" alt="A welcoming residence setting" width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="100vw" loading="lazy" decoding="async"/><div className="closing-overlay"/>
         <div><span className="eyebrow">HOUSE OF AMELIA</span><h2>A better way to<br/><em>live in Kenya.</em></h2><p>Tell us where work or life is taking you. We’ll help you find a residence that fits.</p><button className="button button-gold" onClick={()=>enquire()}>Make an enquiry <ArrowUpRight size={17}/></button></div>
       </section>
     </main>
