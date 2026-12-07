@@ -25,6 +25,18 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Optimize production images
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v magick >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq imagemagick
+          fi
+          find public/assets/images -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \\) -print0 | while IFS= read -r -d '' file; do
+            magick "$file" -auto-orient -strip -resize '2000x2000>' -quality 82 "$file"
+          done
+
       - name: Build and validate SEO output
         run: npm run build
 
