@@ -282,7 +282,7 @@ function EnquiryModal({ open, onClose, selected, corporateMode = false }) {
         </div>}
         <label>{isCorporate ? "Assignment details / special requirements" : "Anything we should know?"}<textarea rows="3" value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Dates, room mix, invoicing, airport transfer, housekeeping needs…"/></label>
         <label className="enquiry-consent"><input type="checkbox" required checked={privacyConsent} onChange={e => setPrivacyConsent(e.target.checked)}/><span>I agree that House of Amelia may use these details to respond to my enquiry. <a href="/privacy-policy/" target="_blank" rel="noreferrer">Privacy information</a>.</span></label>
-        <button className="button button-dark button-wide" type="submit">{isCorporate ? "Request corporate quotation" : "Continue with enquiry"} <ArrowUpRight size={17}/></button>
+        <div className="enquiry-actions"><button className="button button-dark button-wide" type="submit">{isCorporate ? "Request corporate quotation" : "Continue with enquiry"} <ArrowUpRight size={17}/></button><button className="enquiry-whatsapp" type="button" onClick={()=>openWhatsApp(isCorporate ? "Hello House of Amelia, I would like to discuss a corporate accommodation requirement." : "Hello House of Amelia, I would like to enquire about a stay.")}><MessageCircle size={15}/> WhatsApp instead</button></div>
         <p className="form-note">No payment is taken and no booking is confirmed by this form. We will continue in WhatsApp to confirm availability and rates.{ENQUIRY_ENDPOINT ? ' Your enquiry details will also be sent to our enquiry system.' : ''}</p>
       </form>
     </div>
@@ -296,7 +296,7 @@ function Header({onEnquire}) {
   const links=[['Residences','/#residences'],['Corporate & International','/corporate-accommodation-nairobi/'],['Long stays','/long-term-serviced-apartments-nairobi/'],['Locations','/#locations'],['About','/#about']];
   return <header className={`site-header ${scrolled?'scrolled':''}`}>
     <a className="brand" href="/" aria-label="House of Amelia home"><img className="brand-logo" src="/assets/hoa-logo.png" alt="House of Amelia logo" width="43" height="43" decoding="async"/><span>HOUSE <i>of</i> AMELIA</span><small>PREMIUM SERVICED RESIDENCES</small></a>
-    <nav aria-label="Primary navigation" id="primary-navigation" className={menu?'nav-open':''}>{links.map(([t,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{t}</a>)}<button className="mobile-enquire" onClick={()=>{setMenu(false);onEnquire()}}>Enquire now <ArrowUpRight size={15}/></button></nav>
+    <nav aria-label="Primary navigation" id="primary-navigation" className={menu?'nav-open':''}>{links.map(([t,h])=><a key={h} href={h} onClick={()=>setMenu(false)}>{t}</a>)}<button className="mobile-enquire" onClick={()=>{setMenu(false);onEnquire()}}>Enquire now <ArrowUpRight size={15}/></button><button className="mobile-whatsapp" onClick={()=>{setMenu(false);openWhatsApp()}}><MessageCircle size={15}/> WhatsApp us</button></nav>
     <button className="header-cta" onClick={onEnquire}>Enquire now <ArrowUpRight size={15}/></button>
     <button type="button" className="menu-toggle" aria-label={menu?'Close navigation':'Open navigation'} aria-expanded={menu} aria-controls="primary-navigation" onClick={()=>setMenu(!menu)}>{menu?<X/>:<Menu/>}</button>
   </header>
