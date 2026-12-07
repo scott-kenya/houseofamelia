@@ -295,3 +295,15 @@
 @media(max-width:760px){
   .detail-hero > img { aspect-ratio: 16 / 10; }
 }
+
+/* Defer expensive off-screen rendering while preserving layout space. */
+.residences,
+.corporate,
+.locations,
+.experience,
+.longstay,
+.process,
+.closing {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 720px;
+}
