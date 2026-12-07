@@ -3,6 +3,10 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// The stylesheet is imported before this module executes. Reveal the app only
+// after CSS has been loaded so visitors never see an unstyled first paint.
+if (typeof document !== 'undefined') document.documentElement.classList.add('css-ready')
+
 const root = document.getElementById('root')
 const app = (
   <StrictMode>
