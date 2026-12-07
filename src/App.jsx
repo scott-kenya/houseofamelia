@@ -397,8 +397,8 @@ function SeoLandingPage({ page, onEnquire }) {
     script.textContent = JSON.stringify(schema);
     return () => { document.title = 'House of Amelia | Premium Serviced Apartments in Nairobi & Mombasa'; };
   }, [page]);
-  return <div id="top"><Header onEnquire={() => onEnquire(undefined, Boolean(page.corporate))}/><main className="seo-page">
-    <section className="seo-hero"><span className="eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.intro}</p><div className="hero-actions"><button className="button button-gold" onClick={() => onEnquire(undefined, Boolean(page.corporate))}>{page.corporate ? 'Request a corporate quotation' : 'Enquire about a stay'} <ArrowUpRight size={17}/></button><a className="text-link light" href="/">Explore House of Amelia <ArrowRight size={15}/></a></div></section>
+  return <div id="top"><Header onEnquire={() => onEnquire(undefined, Boolean(page.corporate))}/><main className={`seo-page ${page.corporate ? "corporate-landing" : ""}`}>
+    <section className="seo-hero"><div className="seo-hero-inner"><span className="eyebrow">{page.eyebrow}</span><h1>{page.heading}</h1><p>{page.intro}</p><div className="hero-actions"><button className="button button-gold" onClick={() => onEnquire(undefined, Boolean(page.corporate))}>{page.corporate ? 'Request a corporate quotation' : 'Enquire about a stay'} <ArrowUpRight size={17}/></button><a className="text-link light" href="/">Explore House of Amelia <ArrowRight size={15}/></a></div></div></section>
     <section className={`seo-content section-pad ${page.corporate ? 'corporate-sales-content' : ''}`}>
       <div className="seo-content-intro">
         <span className="eyebrow">{page.corporate ? 'A PROFESSIONAL ACCOMMODATION PARTNER' : 'EXECUTIVE LIVING. EXCEPTIONAL STAYS.'}</span>
