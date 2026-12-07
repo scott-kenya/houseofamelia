@@ -429,3 +429,8 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
     padding-right: 18px;
   }
 }
+
+
+/* Enquiry date layout */
+.enquiry-dates-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:800px){.enquiry-dates-grid{grid-template-columns:1fr}}
