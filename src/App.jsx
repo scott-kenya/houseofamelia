@@ -405,7 +405,16 @@ function SeoLandingPage({ page, onEnquire }) {
     setMeta('og:description', page.description, true);
     const canonical = document.head.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = `https://www.houseofamelia.co.ke${window.location.pathname}`;
-    const schema = [{ '@context':'https://schema.org', '@type':'WebPage', name:page.title, description:page.description, url:`https://www.houseofamelia.co.ke${window.location.pathname}`, isPartOf:{'@type':'WebSite',name:'House of Amelia',url:'https://www.houseofamelia.co.ke/'} }, { '@context':'https://schema.org', '@type':'FAQPage', mainEntity:page.faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) }];
+    const pageUrl = `https://www.houseofamelia.co.ke${window.location.pathname}`;
+    const schema = [
+      { '@context':'https://schema.org', '@type':page.corporate ? 'WebPage' : 'CollectionPage', name:page.title, description:page.description, url:pageUrl, isPartOf:{'@type':'WebSite',name:'House of Amelia',url:'https://www.houseofamelia.co.ke/'} },
+      { '@context':'https://schema.org', '@type':'BreadcrumbList', itemListElement:[
+        {'@type':'ListItem',position:1,name:'Home',item:'https://www.houseofamelia.co.ke/'},
+        {'@type':'ListItem',position:2,name:page.corporate ? 'Corporate accommodation' : (window.location.pathname.includes('nyali') ? 'Nyali, Mombasa' : 'Nairobi'),item:'https://www.houseofamelia.co.ke' + (page.corporate ? '/corporate-accommodation-nairobi/' : (window.location.pathname.includes('nyali') ? '/serviced-apartments-nyali/' : '/serviced-apartments-nairobi/'))},
+        {'@type':'ListItem',position:3,name:page.title,item:pageUrl}
+      ]},
+      { '@context':'https://schema.org', '@type':'FAQPage', mainEntity:page.faqs.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}})) }
+    ];
     let script = document.getElementById('seo-page-schema');
     if (!script) { script = document.createElement('script'); script.id = 'seo-page-schema'; script.type = 'application/ld+json'; document.head.appendChild(script); }
     script.textContent = JSON.stringify(schema);
