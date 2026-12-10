@@ -1,49 +1,69 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ArrowLeft, Building2, CheckCircle2, LogOut, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Building2, CheckCircle2, ImagePlus, LogOut, RefreshCw, Save, ShieldCheck, Upload, X } from 'lucide-react';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 const SESSION_KEY = 'hoa-admin-session';
+const BUCKET = 'residence-images';
 
-const styles = `
+const styles = \`
 .hoa-admin{min-height:100vh;background:#f4f3ee;color:#25352e;font-family:inherit;padding:36px 22px 64px}
 .hoa-admin *{box-sizing:border-box}.hoa-admin-wrap{max-width:1120px;margin:0 auto}
-.hoa-admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:54px}
-.hoa-admin-brand{font-family:Georgia,serif;font-size:23px;letter-spacing:.08em;color:#173c36}.hoa-admin-brand small{display:block;font:600 9px/1.5 Arial,sans-serif;letter-spacing:.2em;color:#9b8051}
-.hoa-admin-link,.hoa-admin-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #d7d8cf;background:transparent;color:#29453a;padding:11px 15px;text-decoration:none;font-size:12px;cursor:pointer}
+.hoa-admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:48px}
+.hoa-admin-brand{font-family:Georgia,serif;font-size:23px;letter-spacing:.08em;color:#173c36;text-decoration:none}.hoa-admin-brand small{display:block;font:600 9px/1.5 Arial,sans-serif;letter-spacing:.2em;color:#9b8051}
+.hoa-admin-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:1px solid #d7d8cf;background:transparent;color:#29453a;padding:11px 15px;text-decoration:none;font-size:12px;cursor:pointer}
 .hoa-admin-button.primary{background:#173c36;border-color:#173c36;color:white}.hoa-admin-button:disabled{opacity:.55;cursor:not-allowed}
 .hoa-admin-eyebrow{font-size:10px;font-weight:700;letter-spacing:.2em;color:#9b8051;text-transform:uppercase}
 .hoa-admin h1{font:400 clamp(34px,5vw,52px)/1.1 Georgia,serif;margin:12px 0;color:#203a31}
-.hoa-admin-sub{color:#6d776f;max-width:650px;font-size:14px;line-height:1.8}
+.hoa-admin-sub{color:#6d776f;max-width:700px;font-size:14px;line-height:1.8}
 .hoa-admin-panel{max-width:480px;margin:7vh auto 0;background:#fff;padding:38px;border:1px solid #e3e2da;box-shadow:0 18px 60px #1d30200b}
 .hoa-admin-panel h1{font-size:38px}.hoa-admin-field{display:block;margin:19px 0 0;font-size:12px;font-weight:600;color:#45564b}
-.hoa-admin-field input{display:block;width:100%;margin-top:8px;border:1px solid #d9ddd5;background:#fff;padding:13px 14px;font:14px inherit;color:#25352e;outline-color:#9b8051}
-.hoa-admin-error{margin:16px 0;padding:12px 14px;background:#fff0ed;border:1px solid #f0c8bf;color:#8b3324;font-size:12px;line-height:1.6}
+.hoa-admin-field input,.hoa-admin-field textarea{display:block;width:100%;margin-top:8px;border:1px solid #d9ddd5;background:#fff;padding:13px 14px;font:14px Arial,sans-serif;color:#25352e;outline-color:#9b8051}
+.hoa-admin-field textarea{min-height:120px;resize:vertical;line-height:1.6}
+.hoa-admin-error,.hoa-admin-notice{margin:16px 0;padding:12px 14px;background:#fff0ed;border:1px solid #f0c8bf;color:#8b3324;font-size:12px;line-height:1.6}
+.hoa-admin-notice{background:#eef5ee;border-color:#d0dfd0;color:#315b3c}
 .hoa-admin-note{margin-top:18px;color:#778078;font-size:11px;line-height:1.7}
-.hoa-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:18px;margin-top:34px}
-.hoa-admin-card{background:#fff;border:1px solid #e3e2da;padding:24px;min-height:190px;display:flex;flex-direction:column}
+.hoa-admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:18px;margin-top:30px}
+.hoa-admin-card{background:#fff;border:1px solid #e3e2da;padding:24px;min-height:185px;display:flex;flex-direction:column}
 .hoa-admin-card-icon{width:40px;height:40px;display:grid;place-items:center;background:#edf0e9;color:#315447;margin-bottom:20px}
 .hoa-admin-card h2{font:400 23px/1.2 Georgia,serif;margin:0 0 7px;color:#233b31}
 .hoa-admin-card p{font-size:12px;color:#788078;line-height:1.6;margin:0 0 15px}
 .hoa-admin-card small{margin-top:auto;color:#9b8051;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
-.hoa-admin-status{display:flex;align-items:center;gap:8px;color:#38654b;font-size:12px;margin-top:20px}
+.hoa-admin-status{display:flex;align-items:center;gap:8px;color:#38654b;font-size:12px;margin-top:18px}
+.hoa-admin-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hoa-admin-editor{margin-top:26px;background:#fff;border:1px solid #e3e2da;padding:26px}
+.hoa-admin-editor-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;flex-wrap:wrap}
+.hoa-admin-editor h2{font:400 28px Georgia,serif;margin:0;color:#233b31}
+.hoa-admin-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.hoa-admin-check{display:flex;align-items:center;gap:9px;margin-top:22px;font-size:12px;color:#45564b}
+.hoa-admin-section{border-top:1px solid #e7e7df;margin-top:28px;padding-top:22px}
+.hoa-admin-section h3{font:400 22px Georgia,serif;margin:0 0 8px}
+.hoa-admin-upload{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.hoa-admin-files{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:18px}
+.hoa-admin-file{border:1px solid #e4e4dc;padding:8px;min-width:0}
+.hoa-admin-file img{width:100%;height:110px;object-fit:cover;display:block;background:#f2f2ed}
+.hoa-admin-file a{display:block;font-size:10px;color:#315447;overflow-wrap:anywhere;margin-top:7px}
 .hoa-admin-footer{border-top:1px solid #deded5;margin-top:50px;padding-top:18px;color:#899087;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-@media(max-width:600px){.hoa-admin{padding:22px 15px 44px}.hoa-admin-top{margin-bottom:34px}.hoa-admin-panel{padding:25px 20px}.hoa-admin-brand{font-size:19px}}
-`;
+@media(max-width:650px){.hoa-admin{padding:22px 15px 44px}.hoa-admin-top{margin-bottom:34px}.hoa-admin-panel{padding:25px 20px}.hoa-admin-brand{font-size:19px}.hoa-admin-form-grid{grid-template-columns:1fr}.hoa-admin-editor{padding:20px}}
+\`;
 
-async function supabaseRequest(path, { method = 'GET', token, body } = {}) {
-  const response = await fetch(`${SUPABASE_URL}${path}`, {
+async function request(path, { method = 'GET', token, body, headers = {} } = {}) {
+  const response = await fetch(\`\${SUPABASE_URL}\${path}\`, {
     method,
     headers: {
       apikey: SUPABASE_ANON_KEY,
-      Authorization: `Bearer ${token || SUPABASE_ANON_KEY}`,
-      ...(body ? { 'Content-Type': 'application/json' } : {}),
-      ...(method === 'GET' ? { Accept: 'application/json' } : {})
+      Authorization: \`Bearer \${token || SUPABASE_ANON_KEY}\`,
+      ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+      ...headers
     },
-    ...(body ? { body: JSON.stringify(body) } : {})
+    ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {})
   });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.msg || payload.message || payload.error_description || payload.error || `Request failed (${response.status})`);
+  const text = await response.text();
+  const payload = text ? (() => { try { return JSON.parse(text); } catch { return text; } })() : null;
+  if (!response.ok) {
+    const message = typeof payload === 'string' ? payload : payload?.msg || payload?.message || payload?.error_description || payload?.error || \`Request failed (\${response.status})\`;
+    throw new Error(message);
+  }
   return payload;
 }
 
@@ -56,6 +76,10 @@ export default function AdminPortal() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [residences, setResidences] = useState([]);
+  const [selected, setSelected] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [images, setImages] = useState([]);
+  const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(Boolean(getSavedSession()));
   const [error, setError] = useState('');
@@ -65,73 +89,135 @@ export default function AdminPortal() {
     const current = session || getSavedSession();
     try {
       if (current?.access_token && SUPABASE_URL && SUPABASE_ANON_KEY) {
-        await supabaseRequest('/auth/v1/logout', { method: 'POST', token: current.access_token });
+        await request('/auth/v1/logout', { method: 'POST', token: current.access_token });
       }
-    } catch { /* Clear the local session even if the network request fails. */ }
+    } catch { /* Clear local session even if the network request fails. */ }
     sessionStorage.removeItem(SESSION_KEY);
-    setSession(null);
-    setResidences([]);
-    setPassword('');
-    setError('');
-    setNotice('');
+    setSession(null); setResidences([]); setSelected(null); setDraft(null);
+    setPassword(''); setError(''); setNotice('');
   }, [session]);
 
   const loadDashboard = useCallback(async current => {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
-      setError('The admin portal is not configured yet. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to the site build environment.');
-      setLoading(false);
-      return;
+      setError('The admin portal is not configured. Check the VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY build settings.');
+      setLoading(false); return;
     }
     try {
-      const user = await supabaseRequest('/auth/v1/user', { token: current.access_token });
-      const memberships = await supabaseRequest(
-        `/rest/v1/residence_members?select=residence_id,role&user_id=eq.${encodeURIComponent(user.id)}&role=eq.owner`,
+      const user = await request('/auth/v1/user', { token: current.access_token });
+      const memberships = await request(
+        \`/rest/v1/residence_members?select=residence_id,role&user_id=eq.\${encodeURIComponent(user.id)}&role=eq.owner\`,
         { token: current.access_token }
       );
-      if (!memberships.length) throw new Error('This account does not have owner access to any residence. Please contact the site administrator.');
+      if (!memberships.length) throw new Error('This account does not have owner access to any residence.');
       const ids = [...new Set(memberships.map(item => item.residence_id))];
-      const residenceRows = await supabaseRequest(
-        `/rest/v1/residences?select=id,name,slug&id=in.(${ids.map(encodeURIComponent).join(',')})&order=name.asc`,
+      const rows = await request(
+        \`/rest/v1/residences?select=id,name,slug,location,description,is_active&id=in.(\${ids.map(encodeURIComponent).join(',')})&order=name.asc\`,
         { token: current.access_token }
       );
-      setResidences(residenceRows);
-      setError('');
-      setNotice('Your owner access has been verified.');
+      setResidences(rows);
+      setError(''); setNotice('Your owner access has been verified.');
+      if (selected) {
+        const fresh = rows.find(item => item.id === selected.id);
+        if (fresh) { setSelected(fresh); setDraft({ ...fresh }); }
+        else { setSelected(null); setDraft(null); }
+      }
     } catch (err) {
       if (/invalid.*token|jwt|session/i.test(err.message)) {
-        sessionStorage.removeItem(SESSION_KEY);
-        setSession(null);
+        sessionStorage.removeItem(SESSION_KEY); setSession(null);
       }
-      setError(err.message || 'Unable to load your residences. Check your Supabase permissions and try again.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      setError(err.message || 'Unable to load your residences. Check your Supabase permissions.');
+    } finally { setLoading(false); }
+  }, [selected]);
 
   useEffect(() => {
     if (session?.access_token) loadDashboard(session);
     else setLoading(false);
   }, [session, loadDashboard]);
 
-  const handleLogin = async event => {
-    event.preventDefault();
-    setBusy(true); setError(''); setNotice('');
+  const loadImages = useCallback(async residence => {
+    if (!session?.access_token || !residence?.id) return;
     try {
-      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error('The admin portal is not configured yet. The website build needs its Supabase Project URL and anon/publishable key.');
-      const data = await supabaseRequest('/auth/v1/token?grant_type=password', {
-        method: 'POST',
-        body: { email: email.trim(), password }
+      const objects = await request(\`/storage/v1/object/list/\${BUCKET}\`, {
+        method: 'POST', token: session.access_token,
+        body: { prefix: residence.id, limit: 100, offset: 0, sortBy: { column: 'name', order: 'asc' } }
       });
-      sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
-      setSession(data);
-      setPassword('');
-      setLoading(true);
+      setImages((objects || []).filter(item => item.name).map(item => ({
+        name: item.name,
+        url: \`\${SUPABASE_URL}/storage/v1/object/public/\${BUCKET}/\${encodeURIComponent(residence.id)}/\${encodeURIComponent(item.name)}\`
+      })));
     } catch (err) {
-      setError(err.message || 'Sign-in failed. Check your email and password.');
-    } finally { setBusy(false); }
+      setImages([]);
+      setError(\`Property selected, but its image list could not be loaded: \${err.message}\`);
+    }
+  }, [session]);
+
+  const chooseResidence = residence => {
+    setSelected(residence); setDraft({ ...residence }); setImages([]); setFile(null);
+    setError(''); setNotice('');
+    loadImages(residence);
   };
 
-  const refresh = () => { if (session?.access_token) { setLoading(true); setError(''); loadDashboard(session); } };
+  const handleLogin = async event => {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('');
+    try {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) throw new Error('The admin portal needs its Supabase Project URL and publishable/anon key in the site build settings.');
+      const data = await request('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: email.trim(), password } });
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+      setSession(data); setPassword(''); setLoading(true);
+    } catch (err) { setError(err.message || 'Sign-in failed. Check your email and password.'); }
+    finally { setBusy(false); }
+  };
+
+  const saveResidence = async event => {
+    event.preventDefault();
+    if (!selected || !draft) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const updated = await request(
+        \`/rest/v1/residences?id=eq.\${encodeURIComponent(selected.id)}&select=id,name,slug,location,description,is_active\`,
+        {
+          method: 'PATCH', token: session.access_token,
+          headers: { Prefer: 'return=representation' },
+          body: {
+            name: draft.name.trim(), slug: draft.slug.trim(),
+            location: draft.location.trim(), description: draft.description || '',
+            is_active: Boolean(draft.is_active)
+          }
+        }
+      );
+      if (!updated?.length) throw new Error('No residence was updated. Check that your owner UPDATE policy is active.');
+      const row = updated[0];
+      setSelected(row); setDraft({ ...row });
+      setResidences(current => current.map(item => item.id === row.id ? row : item));
+      setNotice('Residence details saved successfully.');
+    } catch (err) { setError(err.message || 'Could not save residence changes.'); }
+    finally { setBusy(false); }
+  };
+
+  const uploadImage = async event => {
+    event.preventDefault();
+    if (!selected || !file) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
+      if (file.size > 12 * 1024 * 1024) throw new Error('Please choose an image smaller than 12 MB.');
+      const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
+      const objectName = \`\${Date.now()}-\${safeName || 'residence-image'}\`;
+      const path = \`\${selected.id}/\${objectName}\`;
+      await request(\`/storage/v1/object/\${BUCKET}/\${path.split('/').map(encodeURIComponent).join('/')}\`, {
+        method: 'POST', token: session.access_token, body: file,
+        headers: { 'Content-Type': file.type, 'x-upsert': 'false' }
+      });
+      setFile(null);
+      await loadImages(selected);
+      setNotice('Image uploaded to this residence folder. It is stored safely, but is not yet connected to the public website gallery.');
+    } catch (err) { setError(err.message || 'Image upload failed.'); }
+    finally { setBusy(false); }
+  };
+
+  const refresh = () => {
+    if (session?.access_token) { setLoading(true); setError(''); loadDashboard(session); }
+  };
 
   return <div className="hoa-admin">
     <style>{styles}</style>
@@ -139,7 +225,7 @@ export default function AdminPortal() {
       <header className="hoa-admin-top">
         <a className="hoa-admin-brand" href="/">HOUSE <i>of</i> AMELIA<small>ADMINISTRATION</small></a>
         {session && <button className="hoa-admin-button" onClick={signOut}><LogOut size={15}/> Sign out</button>}
-        {!session && <a className="hoa-admin-link" href="/"><ArrowLeft size={15}/> Back to website</a>}
+        {!session && <a className="hoa-admin-button" href="/"><ArrowLeft size={15}/> Back to website</a>}
       </header>
 
       {!session ? <section className="hoa-admin-panel">
@@ -156,14 +242,14 @@ export default function AdminPortal() {
           {error && <div className="hoa-admin-error" role="alert">{error}</div>}
           <button className="hoa-admin-button primary" type="submit" disabled={busy} style={{width:'100%',marginTop:24}}>{busy ? 'Signing in…' : 'Sign in securely'}</button>
         </form>
-        <p className="hoa-admin-note"><ShieldCheck size={13} style={{verticalAlign:'-2px'}}/> Access is checked against your Supabase residence owner permissions. This page does not create or change accounts.</p>
+        <p className="hoa-admin-note"><ShieldCheck size={13} style={{verticalAlign:'-2px'}}/> Access is checked against your Supabase residence owner permissions.</p>
       </section> : <main>
         <span className="hoa-admin-eyebrow">HOUSE OF AMELIA · CONTROL CENTRE</span>
         <h1>Your residences.</h1>
-        <p className="hoa-admin-sub">Manage your property collection from one secure place. Your signed-in account is checked against the owner permissions in Supabase.</p>
+        <p className="hoa-admin-sub">Edit property details and manage the image files stored for each residence. Your account is checked against Supabase owner permissions.</p>
         <div className="hoa-admin-status"><CheckCircle2 size={17}/> {notice || 'Administrator session active'}</div>
         {error && <div className="hoa-admin-error" role="alert">{error}</div>}
-        <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:12,marginTop:26}}>
+        <div className="hoa-admin-toolbar">
           <strong style={{fontSize:13,fontWeight:600}}>Your properties <span style={{color:'#8b938b'}}>({residences.length})</span></strong>
           <button className="hoa-admin-button" onClick={refresh} disabled={loading}><RefreshCw size={14}/> Refresh</button>
         </div>
@@ -171,12 +257,57 @@ export default function AdminPortal() {
           {residences.map(residence => <article className="hoa-admin-card" key={residence.id}>
             <div className="hoa-admin-card-icon"><Building2 size={20}/></div>
             <h2>{residence.name}</h2>
-            <p>{residence.slug || 'Residence record'}</p>
-            <small>Owner access verified</small>
+            <p>{residence.location || residence.slug || 'Residence record'}</p>
+            <small>{residence.is_active ? 'Active residence' : 'Inactive residence'}</small>
+            <button className="hoa-admin-button" style={{marginTop:18}} onClick={() => chooseResidence(residence)}>Manage residence</button>
           </article>)}
         </div>}
         {!loading && !error && residences.length === 0 && <p className="hoa-admin-sub">No residences are currently available to this account.</p>}
-        <p className="hoa-admin-note">This is the first release of the admin portal. Property editing, image uploads and publishing controls will be added after the existing residence fields and storage policies are confirmed.</p>
+
+        {selected && draft && <section className="hoa-admin-editor">
+          <div className="hoa-admin-editor-head">
+            <div><span className="hoa-admin-eyebrow">PROPERTY EDITOR</span><h2>{selected.name}</h2></div>
+            <button className="hoa-admin-button" onClick={() => { setSelected(null); setDraft(null); setImages([]); }}> <X size={14}/> Close editor</button>
+          </div>
+          <form onSubmit={saveResidence}>
+            <div className="hoa-admin-form-grid">
+              <label className="hoa-admin-field">Residence name
+                <input required maxLength={120} value={draft.name || ''} onChange={e => setDraft(v => ({...v,name:e.target.value}))}/>
+              </label>
+              <label className="hoa-admin-field">URL slug
+                <input required maxLength={120} pattern="[a-z0-9]+(?:-[a-z0-9]+)*" value={draft.slug || ''} onChange={e => setDraft(v => ({...v,slug:e.target.value.toLowerCase()}))}/>
+              </label>
+              <label className="hoa-admin-field" style={{gridColumn:'1 / -1'}}>Location
+                <input maxLength={180} value={draft.location || ''} onChange={e => setDraft(v => ({...v,location:e.target.value}))}/>
+              </label>
+              <label className="hoa-admin-field" style={{gridColumn:'1 / -1'}}>Description
+                <textarea maxLength={5000} value={draft.description || ''} onChange={e => setDraft(v => ({...v,description:e.target.value}))}/>
+              </label>
+            </div>
+            <label className="hoa-admin-check"><input type="checkbox" checked={Boolean(draft.is_active)} onChange={e => setDraft(v => ({...v,is_active:e.target.checked}))}/> Residence is active</label>
+            <div style={{marginTop:22}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Saving…' : 'Save residence details'}</button></div>
+          </form>
+
+          <div className="hoa-admin-section">
+            <h3>Residence images</h3>
+            <p className="hoa-admin-sub">Upload photographs to this residence's private folder. The public bucket makes uploaded images viewable by URL; owner permissions control uploads.</p>
+            <form className="hoa-admin-upload" onSubmit={uploadImage}>
+              <label className="hoa-admin-button"><ImagePlus size={15}/> Choose image
+                <input type="file" accept="image/*" hidden onChange={e => setFile(e.target.files?.[0] || null)}/>
+              </label>
+              <span style={{fontSize:11,color:'#778078'}}>{file ? file.name : 'JPG, PNG, WebP or other image · max 12 MB'}</span>
+              <button className="hoa-admin-button primary" type="submit" disabled={!file || busy}><Upload size={14}/> Upload</button>
+            </form>
+            <div className="hoa-admin-files">
+              {images.map(item => <div className="hoa-admin-file" key={item.name}>
+                <img src={item.url} alt={item.name} loading="lazy"/>
+                <a href={item.url} target="_blank" rel="noreferrer">{item.name}</a>
+              </div>)}
+              {images.length === 0 && <p className="hoa-admin-note">No uploaded images were found in this residence folder.</p>}
+            </div>
+            <p className="hoa-admin-note">Note: these uploads are stored in Supabase Storage. They are not yet wired into the public website's residence galleries because the current residences table has no image or gallery field. No existing website photographs are changed or deleted.</p>
+          </div>
+        </section>}
       </main>}
 
       <footer className="hoa-admin-footer"><span>© {new Date().getFullYear()} House of Amelia</span><span>Private administrator access</span></footer>
