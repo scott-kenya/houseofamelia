@@ -53,10 +53,10 @@ async function request(path, { method = 'GET', token, body, headers = {} } = {})
     headers: {
       apikey: SUPABASE_ANON_KEY,
       Authorization: \`Bearer \${token || SUPABASE_ANON_KEY}\`,
-      ...(body !== undefined && !(body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
+      ...(body !== undefined && !(body instanceof FormData) && !(body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}),
       ...headers
     },
-    ...(body !== undefined ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {})
+    ...(body !== undefined ? { body: body instanceof FormData || body instanceof Blob ? body : JSON.stringify(body) } : {})
   });
   const text = await response.text();
   const payload = text ? (() => { try { return JSON.parse(text); } catch { return text; } })() : null;
@@ -116,18 +116,13 @@ export default function AdminPortal() {
       );
       setResidences(rows);
       setError(''); setNotice('Your owner access has been verified.');
-      if (selected) {
-        const fresh = rows.find(item => item.id === selected.id);
-        if (fresh) { setSelected(fresh); setDraft({ ...fresh }); }
-        else { setSelected(null); setDraft(null); }
-      }
     } catch (err) {
       if (/invalid.*token|jwt|session/i.test(err.message)) {
         sessionStorage.removeItem(SESSION_KEY); setSession(null);
       }
       setError(err.message || 'Unable to load your residences. Check your Supabase permissions.');
     } finally { setLoading(false); }
-  }, [selected]);
+  }, []);
 
   useEffect(() => {
     if (session?.access_token) loadDashboard(session);
