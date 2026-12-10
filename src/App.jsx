@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import AdminPortal from './AdminPortal.jsx';
 import {
   ArrowRight, ArrowUpRight, Building2, CalendarDays, Check, CheckCircle2,
   ChevronDown, Clock3, Globe2, Headphones, MapPin, Menu, MessageCircle,
@@ -536,6 +537,7 @@ function ResidenceDetailPage({page,onEnquire}) {
 export default function App() {
   const [modal,setModal]=useState(false),[selected,setSelected]=useState(null),[corporateMode,setCorporateMode]=useState(false);
   const enquire=(id,corporate=false)=>{setSelected(id||'gemland-2br');setCorporateMode(corporate);setModal(true)};
+  if (window.location.pathname.replace(/\\/+$/, '') === '/admin') return <AdminPortal />;
   const page = seoPages[window.location.pathname];
   const residencePage = residencePages[window.location.pathname];
   if (residencePage) return <><ResidenceDetailPage page={residencePage} onEnquire={enquire}/><EnquiryModal open={modal} onClose={()=>setModal(false)} selected={selected} corporateMode={corporateMode}/><AnalyticsConsent/></>;
