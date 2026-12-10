@@ -6,7 +6,7 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
 const SESSION_KEY = 'hoa-admin-session';
 const BUCKET = 'residence-images';
 
-const styles = \`
+const styles = `
 .hoa-admin{min-height:100vh;background:#f4f3ee;color:#25352e;font-family:inherit;padding:36px 22px 64px}
 .hoa-admin *{box-sizing:border-box}.hoa-admin-wrap{max-width:1120px;margin:0 auto}
 .hoa-admin-top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:48px}
@@ -45,14 +45,14 @@ const styles = \`
 .hoa-admin-file a{display:block;font-size:10px;color:#315447;overflow-wrap:anywhere;margin-top:7px}
 .hoa-admin-footer{border-top:1px solid #deded5;margin-top:50px;padding-top:18px;color:#899087;font-size:11px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 @media(max-width:650px){.hoa-admin{padding:22px 15px 44px}.hoa-admin-top{margin-bottom:34px}.hoa-admin-panel{padding:25px 20px}.hoa-admin-brand{font-size:19px}.hoa-admin-form-grid{grid-template-columns:1fr}.hoa-admin-editor{padding:20px}}
-\`;
+`;
 
 async function request(path, { method = 'GET', token, body, headers = {} } = {}) {
-  const response = await fetch(\`\${SUPABASE_URL}\${path}\`, {
+  const response = await fetch(`${SUPABASE_URL}${path}`, {
     method,
     headers: {
       apikey: SUPABASE_ANON_KEY,
-      Authorization: \`Bearer \${token || SUPABASE_ANON_KEY}\`,
+      Authorization: `Bearer ${token || SUPABASE_ANON_KEY}`,
       ...(body !== undefined && !(body instanceof FormData) && !(body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}),
       ...headers
     },
@@ -61,7 +61,7 @@ async function request(path, { method = 'GET', token, body, headers = {} } = {})
   const text = await response.text();
   const payload = text ? (() => { try { return JSON.parse(text); } catch { return text; } })() : null;
   if (!response.ok) {
-    const message = typeof payload === 'string' ? payload : payload?.msg || payload?.message || payload?.error_description || payload?.error || \`Request failed (\${response.status})\`;
+    const message = typeof payload === 'string' ? payload : payload?.msg || payload?.message || payload?.error_description || payload?.error || `Request failed (${response.status})`;
     throw new Error(message);
   }
   return payload;
@@ -105,13 +105,13 @@ export default function AdminPortal() {
     try {
       const user = await request('/auth/v1/user', { token: current.access_token });
       const memberships = await request(
-        \`/rest/v1/residence_members?select=residence_id,role&user_id=eq.\${encodeURIComponent(user.id)}&role=eq.owner\`,
+        `/rest/v1/residence_members?select=residence_id,role&user_id=eq.${encodeURIComponent(user.id)}&role=eq.owner`,
         { token: current.access_token }
       );
       if (!memberships.length) throw new Error('This account does not have owner access to any residence.');
       const ids = [...new Set(memberships.map(item => item.residence_id))];
       const rows = await request(
-        \`/rest/v1/residences?select=id,name,slug,location,description,is_active&id=in.(\${ids.map(encodeURIComponent).join(',')})&order=name.asc\`,
+        `/rest/v1/residences?select=id,name,slug,location,description,is_active&id=in.(${ids.map(encodeURIComponent).join(',')})&order=name.asc`,
         { token: current.access_token }
       );
       setResidences(rows);
@@ -132,17 +132,17 @@ export default function AdminPortal() {
   const loadImages = useCallback(async residence => {
     if (!session?.access_token || !residence?.id) return;
     try {
-      const objects = await request(\`/storage/v1/object/list/\${BUCKET}\`, {
+      const objects = await request(`/storage/v1/object/list/${BUCKET}`, {
         method: 'POST', token: session.access_token,
         body: { prefix: residence.id, limit: 100, offset: 0, sortBy: { column: 'name', order: 'asc' } }
       });
       setImages((objects || []).filter(item => item.name).map(item => ({
         name: item.name,
-        url: \`\${SUPABASE_URL}/storage/v1/object/public/\${BUCKET}/\${encodeURIComponent(residence.id)}/\${encodeURIComponent(item.name)}\`
+        url: `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(residence.id)}/${encodeURIComponent(item.name)}`
       })));
     } catch (err) {
       setImages([]);
-      setError(\`Property selected, but its image list could not be loaded: \${err.message}\`);
+      setError(`Property selected, but its image list could not be loaded: ${err.message}`);
     }
   }, [session]);
 
@@ -169,7 +169,7 @@ export default function AdminPortal() {
     setBusy(true); setError(''); setNotice('');
     try {
       const updated = await request(
-        \`/rest/v1/residences?id=eq.\${encodeURIComponent(selected.id)}&select=id,name,slug,location,description,is_active\`,
+        `/rest/v1/residences?id=eq.${encodeURIComponent(selected.id)}&select=id,name,slug,location,description,is_active`,
         {
           method: 'PATCH', token: session.access_token,
           headers: { Prefer: 'return=representation' },
@@ -197,9 +197,9 @@ export default function AdminPortal() {
       if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.');
       if (file.size > 12 * 1024 * 1024) throw new Error('Please choose an image smaller than 12 MB.');
       const safeName = file.name.normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
-      const objectName = \`\${Date.now()}-\${safeName || 'residence-image'}\`;
-      const path = \`\${selected.id}/\${objectName}\`;
-      await request(\`/storage/v1/object/\${BUCKET}/\${path.split('/').map(encodeURIComponent).join('/')}\`, {
+      const objectName = `${Date.now()}-${safeName || 'residence-image'}`;
+      const path = `${selected.id}/${objectName}`;
+      await request(`/storage/v1/object/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`, {
         method: 'POST', token: session.access_token, body: file,
         headers: { 'Content-Type': file.type, 'x-upsert': 'false' }
       });
