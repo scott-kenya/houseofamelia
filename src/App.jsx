@@ -537,7 +537,7 @@ function ResidenceDetailPage({page,onEnquire}) {
 export default function App() {
   const [modal,setModal]=useState(false),[selected,setSelected]=useState(null),[corporateMode,setCorporateMode]=useState(false);
   const enquire=(id,corporate=false)=>{setSelected(id||'gemland-2br');setCorporateMode(corporate);setModal(true)};
-  const isPasswordRecovery = new URLSearchParams(window.location.hash.replace(/^#/, '')).get('type') === 'recovery';
+  const isPasswordRecovery = typeof window !== 'undefined' && new URLSearchParams(window.location.hash.replace(/^#/, '')).get('type') === 'recovery';
   if (window.location.pathname.replace(/\/+$/, '') === '/admin' || isPasswordRecovery) return <AdminPortal />;
   const page = seoPages[window.location.pathname];
   const residencePage = residencePages[window.location.pathname];
