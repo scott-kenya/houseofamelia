@@ -118,6 +118,24 @@ const residences = [
   }
 ];
 
+
+const SUPABASE_PUBLIC_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_PUBLIC_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const PUBLIC_RESIDENCE_IDS = [
+  '8b97a8b4-59ff-42c8-ad3a-bab94c34909a',
+  '971e4f14-75ed-4b6a-a0b3-939eec21687a',
+  '67639544-d4b5-4fb6-8edd-db33f5680108'
+];
+async function fetchPublicResidenceRows(query) {
+  if (!SUPABASE_PUBLIC_URL || !SUPABASE_PUBLIC_KEY) return [];
+  const response = await fetch(`${SUPABASE_PUBLIC_URL}/rest/v1/residences?${query}`, {
+    headers: { apikey: SUPABASE_PUBLIC_KEY, Authorization: `Bearer ${SUPABASE_PUBLIC_KEY}` }
+  });
+  if (!response.ok) throw new Error(`Public residence data request failed (${response.status})`);
+  const rows = await response.json();
+  return Array.isArray(rows) ? rows : [];
+}
+
 function EnquiryModal({ open, onClose, selected, corporateMode = false }) {
   const [property, setProperty] = useState(selected || 'gemland-2br');
   const [enquiryType, setEnquiryType] = useState(corporateMode ? 'corporate' : 'individual');
@@ -492,8 +510,31 @@ const residencePages = {
   }
 };
 
-function ResidenceDetailPage({page,onEnquire}) {
-  const [galleryImages, setGalleryImages] = useState(page.images);
+function ResidenceDetailPage({page: initialPage,onEnquire}) {
+  const [page, setPage] = useState(initialPage);
+  const [galleryImages, setGalleryImages] = useState(initialPage.images);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicResidenceRows(`select=id,name,slug,location,description,is_active&id=eq.${initialPage.id}&limit=1`)
+      .then(rows => {
+        if (cancelled || !rows.length) return;
+        const row = rows[0];
+        setPage(current => ({
+          ...current,
+          title: row.name || current.title,
+          location: row.location || current.location,
+          intro: row.description || current.intro,
+          seoTitle: row.name ? `${row.name} | Furnished Residence | House of Amelia` : current.seoTitle,
+          seoDescription: row.description || current.seoDescription,
+          subtitle: row.description || current.subtitle,
+          isActive: row.is_active !== false,
+          slug: row.slug || ''
+        }));
+      })
+      .catch(error => console.warn('House of Amelia residence details:', error));
+    return () => { cancelled = true; };
+  }, [initialPage.id]);
 
   useEffect(() => {
     let cancelled = false;
@@ -572,11 +613,52 @@ function ResidenceDetailPage({page,onEnquire}) {
 
 export default function App() {
   const [modal,setModal]=useState(false),[selected,setSelected]=useState(null),[corporateMode,setCorporateMode]=useState(false);
+  const [homeResidences,setHomeResidences]=useState(residences);
+  const [dynamicResidencePage,setDynamicResidencePage]=useState(null);
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicResidenceRows(`select=id,name,slug,location,description,is_active&id=in.(${PUBLIC_RESIDENCE_IDS.join(',')})`)
+      .then(rows => {
+        if (cancelled || !rows.length) return;
+        setHomeResidences(residences
+          .map(item => {
+            const row = rows.find(entry => entry.id === ({
+              'gemland-2br': '8b97a8b4-59ff-42c8-ad3a-bab94c34909a',
+              'nyali-house': '971e4f14-75ed-4b6a-a0b3-939eec21687a',
+              'marquis-3br': '67639544-d4b5-4fb6-8edd-db33f5680108'
+            })[item.id]);
+            return row ? { ...item, name: row.name || item.name, slug: row.slug || '', location: row.location || item.location, description: row.description || item.description, isActive: row.is_active !== false } : item;
+          })
+          .filter(item => item.isActive !== false));
+      })
+      .catch(error => console.warn('House of Amelia residence collection:', error));
+    return () => { cancelled = true; };
+  }, []);
+  useEffect(() => {
+    const path = window.location.pathname.replace(/^\\/+|\\/+$/g, '');
+    if (!path.startsWith('residences/')) { setDynamicResidencePage(null); return; }
+    if (residencePages[window.location.pathname]) { setDynamicResidencePage(null); return; }
+    const slug = path.slice('residences/'.length);
+    let cancelled = false;
+    fetchPublicResidenceRows(`select=id,name,slug,location,description,is_active&slug=eq.${encodeURIComponent(slug)}&is_active=eq.true&limit=1`)
+      .then(rows => {
+        if (cancelled || !rows.length) return;
+        const row = rows[0];
+        const page = Object.values(residencePages).find(item => item.id === ({
+          '8b97a8b4-59ff-42c8-ad3a-bab94c34909a': 'gemland-2br',
+          '971e4f14-75ed-4b6a-a0b3-939eec21687a': 'nyali-house',
+          '67639544-d4b5-4fb6-8edd-db33f5680108': 'marquis-3br'
+        })[row.id]);
+        if (page) setDynamicResidencePage({ ...page, title: row.name || page.title, location: row.location || page.location, intro: row.description || page.intro, subtitle: row.description || page.subtitle, slug: row.slug || '' });
+      })
+      .catch(error => console.warn('House of Amelia residence route:', error));
+    return () => { cancelled = true; };
+  }, []);
   const enquire=(id,corporate=false)=>{setSelected(id||'gemland-2br');setCorporateMode(corporate);setModal(true)};
   const isPasswordRecovery = typeof window !== 'undefined' && new URLSearchParams((window.location?.hash || '').replace(/^#/, '')).get('type') === 'recovery';
   if (window.location.pathname.replace(/\/+$/, '') === '/admin' || isPasswordRecovery) return <AdminPortal />;
   const page = seoPages[window.location.pathname];
-  const residencePage = residencePages[window.location.pathname];
+  const residencePage = residencePages[window.location.pathname] || dynamicResidencePage;
   if (residencePage) return <><ResidenceDetailPage page={residencePage} onEnquire={enquire}/><EnquiryModal open={modal} onClose={()=>setModal(false)} selected={selected} corporateMode={corporateMode}/><AnalyticsConsent/></>;
   if (page) return <><SeoLandingPage page={page} onEnquire={enquire}/><EnquiryModal open={modal} onClose={()=>setModal(false)} selected={selected} corporateMode={corporateMode}/><AnalyticsConsent/></>;
   return <div id="top">
@@ -601,9 +683,9 @@ export default function App() {
 
       <section className="residences section-pad" id="residences">
         <div className="section-heading"><div><span className="eyebrow">THE RESIDENCE COLLECTION</span><h2>Find your place<br/><em>in Kenya.</em></h2></div><p>A growing collection of premium residences in carefully selected Nairobi and coastal locations, designed for business, relocation, international travel and extended living.</p></div>
-        <div className="residence-grid">{residences.map((r,i)=><article className={`residence-card ${i===0?'featured':''}`} key={r.id}>
+        <div className="residence-grid">{homeResidences.map((r,i)=><article className={`residence-card ${i===0?'featured':''}`} key={r.id}>
           <div className="residence-photo"><img src={r.image} alt={`Furnished residence interior for ${r.name}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} decoding="async"/><span className="photo-tag">HOUSE OF AMELIA · {r.tag}</span></div>
-          <div className="residence-info"><div className="location"><MapPin size={14}/>{r.location}</div><h3>{r.name}</h3><div className="residence-type">{r.type}</div><p>{r.description}</p><div className="feature-list">{r.features.map(f=><span key={f}><Check size={13}/>{f}</span>)}</div><div className="rate-row"><div><small>MONTHLY & EXTENDED-STAY RATES</small><strong>Quotation on request</strong><span className="monthly-note">Tailored rates for 1–12 months and longer</span></div></div><div className="residence-card-actions"><a className="text-link card-link" href={`/residences/${r.id === 'gemland-2br' ? 'gemland-executive-residence' : r.id === 'marquis-3br' ? 'the-marquis' : 'house-of-amelia-nyali'}/`}>View residence <ArrowRight size={15}/></a><button className="text-link card-link" onClick={()=>enquire(r.id)}>Enquire now <ArrowUpRight size={15}/></button></div></div>
+          <div className="residence-info"><div className="location"><MapPin size={14}/>{r.location}</div><h3>{r.name}</h3><div className="residence-type">{r.type}</div><p>{r.description}</p><div className="feature-list">{r.features.map(f=><span key={f}><Check size={13}/>{f}</span>)}</div><div className="rate-row"><div><small>MONTHLY & EXTENDED-STAY RATES</small><strong>Quotation on request</strong><span className="monthly-note">Tailored rates for 1–12 months and longer</span></div></div><div className="residence-card-actions"><a className="text-link card-link" href={`/residences/${r.slug || (r.id === 'gemland-2br' ? 'gemland-executive-residence' : r.id === 'marquis-3br' ? 'the-marquis' : 'house-of-amelia-nyali')}/`}>View residence <ArrowRight size={15}/></a><button className="text-link card-link" onClick={()=>enquire(r.id)}>Enquire now <ArrowUpRight size={15}/></button></div></div>
         </article>)}</div>
         <p className="rate-disclaimer">Every quotation is tailored to the residence, dates, occupancy and length of stay. Corporate and extended-stay arrangements are available on request.</p>
       </section>
