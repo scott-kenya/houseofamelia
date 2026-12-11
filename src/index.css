@@ -447,3 +447,47 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
     padding:22px;
   }
 }
+
+
+/* House of Amelia guest welcome screen — 16:9 television layout */
+.tv-preview{position:relative;isolation:isolate;min-height:100svh;height:100svh;overflow:hidden;background:#10271f;color:#f7f1e5;font-family:inherit}
+.tv-preview-image{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center 48%;filter:saturate(.78)}
+.tv-topbar{height:13%;min-height:88px;padding:2.5vh 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(222,190,128,.22)}
+.tv-brand{display:flex;align-items:center;gap:15px;font-family:Georgia,serif;font-size:clamp(17px,1.45vw,26px);letter-spacing:.14em}
+.tv-brand img{width:clamp(46px,4vw,68px);height:clamp(46px,4vw,68px);object-fit:contain}
+.tv-brand i{font-weight:400;font-size:.75em;letter-spacing:0}
+.tv-brand small{display:block;font:9px/1.5 Arial,sans-serif;letter-spacing:.23em;color:#d9bd88;margin-top:4px}
+.tv-date{text-align:right;display:grid;gap:5px;color:#d9d0bf;font-size:clamp(12px,.9vw,16px)}
+.tv-date strong{font:clamp(22px,2vw,34px) Georgia,serif;color:#e4c58d;font-weight:400}
+.tv-content{height:77%;display:grid;grid-template-columns:1.12fr .88fr;align-items:center;gap:5vw;padding:2vh 7vw 1vh}
+.tv-welcome-copy{max-width:760px}
+.tv-eyebrow{display:flex;align-items:center;gap:10px;color:#e4c58d;letter-spacing:.24em;font-size:clamp(11px,.85vw,15px)}
+.tv-welcome-copy h1{font:clamp(48px,5.1vw,88px)/1.05 Georgia,serif;font-weight:400;letter-spacing:-.035em;margin:25px 0 20px}
+.tv-welcome-copy h1 em,.tv-property h2{color:#e4c58d;font-weight:400}
+.tv-intro{max-width:610px;color:#e0ddd3;font:clamp(16px,1.25vw,22px)/1.65 Georgia,serif}
+.tv-property{border-left:2px solid #c6a66c;padding:4px 0 4px 20px;margin:32px 0 24px}
+.tv-property>span,.tv-info-item small,.tv-guide small{color:#d9bd88;letter-spacing:.18em;font-size:10px}
+.tv-property h2{font:clamp(25px,2.15vw,38px) Georgia,serif;margin:9px 0 5px}
+.tv-property p,.tv-message{color:#ded8ca;font-size:clamp(13px,1vw,17px)}
+.tv-message{font-family:Georgia,serif;font-style:italic}
+.tv-info-panel{background:rgba(12,35,27,.84);border:1px solid rgba(218,185,124,.42);padding:clamp(22px,2.6vw,44px);backdrop-filter:blur(9px);box-shadow:0 20px 70px #07160f66}
+.tv-info-item{display:flex;align-items:center;gap:18px;padding:12px 0 24px;border-bottom:1px solid rgba(222,190,128,.2);margin-bottom:18px}
+.tv-icon{width:48px;height:48px;flex:none;border:1px solid #b99a62;border-radius:50%;display:grid;place-items:center;color:#e4c58d}
+.tv-icon svg{width:21px;height:21px}
+.tv-info-item strong,.tv-guide strong{display:block;font:clamp(17px,1.25vw,22px) Georgia,serif;margin:7px 0;color:#fff8e9}
+.tv-info-item p{margin:0;color:#d7d0c2;font-size:clamp(12px,.9vw,15px)}
+.tv-info-item p b{color:#e4c58d;font-weight:500}
+.tv-guide{width:100%;display:flex;align-items:center;gap:17px;text-align:left;background:transparent;border:0;color:#f7f1e5;padding:0;cursor:pointer}
+.tv-qr{background:#fff;padding:5px;line-height:0;flex:none}
+.tv-qr img{width:clamp(62px,5.4vw,90px);height:clamp(62px,5.4vw,90px)}
+.tv-guide>span:nth-child(2){flex:1}
+.tv-guide em{display:block;color:#cfc6b5;font-size:clamp(11px,.8vw,14px);font-style:normal;margin-top:6px}
+.tv-guide>svg{color:#e4c58d}
+.tv-footer{height:10%;padding:0 5vw;display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(222,190,128,.2);font-size:10px;letter-spacing:.2em;color:#d5c9b4}
+.tv-footer i{color:#e4c58d;font-style:normal}
+.tv-preview-tools{position:fixed;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);display:flex;align-items:end;gap:16px;background:#f7f1e9;color:#1a2c24;border:1px solid #d9c9a9;border-radius:12px;padding:10px 14px;box-shadow:0 8px 35px #0005;font:12px Arial,sans-serif}
+.tv-preview-tools label{display:block;font-weight:700;margin-bottom:4px}.tv-preview-tools input{width:150px;padding:7px;border:1px solid #c8c0b2;border-radius:5px}
+.tv-home-switch{display:flex;align-items:center;gap:7px}.tv-home-switch button,.tv-fullscreen{border:1px solid #c8b58e;background:#fffaf1;border-radius:5px;padding:6px;cursor:pointer;color:#193329}.tv-fullscreen{display:flex;align-items:center;gap:6px;padding:8px}
+.tv-guide-modal{position:fixed;inset:0;z-index:8;background:#06160fdc;display:grid;place-items:center;padding:24px}.tv-guide-modal>div{max-width:520px;background:#f7f1e5;color:#183127;padding:42px;border:1px solid #c6a66c;text-align:center}.tv-guide-modal button{float:right;border:0;background:transparent;font-size:17px;cursor:pointer}.tv-guide-modal h2{font:34px Georgia,serif}.tv-guide-modal p{line-height:1.7}
+@media(max-width:850px){.tv-preview{height:auto;min-height:100svh;overflow:auto}.tv-topbar{height:auto;padding:18px 5vw}.tv-content{height:auto;grid-template-columns:1fr;padding:42px 7vw 100px;gap:35px}.tv-welcome-copy h1{font-size:52px}.tv-footer{height:auto;padding:18px 5vw;gap:15px;flex-wrap:wrap}.tv-preview-tools{width:calc(100% - 20px);justify-content:space-between;gap:6px;bottom:8px;padding:8px}.tv-preview-tools input{width:110px}.tv-home-switch span{font-size:10px}.tv-fullscreen{font-size:0}.tv-fullscreen svg{width:18px;height:18px}}
+@media(prefers-reduced-motion:reduce){.tv-preview *{scroll-behavior:auto!important;transition:none!important}}
