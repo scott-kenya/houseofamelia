@@ -493,6 +493,42 @@ const residencePages = {
 };
 
 function ResidenceDetailPage({page,onEnquire}) {
+  const [galleryImages, setGalleryImages] = useState(page.images);
+
+  useEffect(() => {
+    let cancelled = false;
+    const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\\/$/, '');
+    const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+    const residenceIds = {
+      'gemland-2br': '8b97a8b4-59ff-42c8-ad3a-bab94c34909a',
+      'nyali-house': '971e4f14-75ed-4b6a-a0b3-939eec21687a',
+      'marquis-3br': '67639544-d4b5-4fb6-8edd-db33f5680108'
+    };
+    const residenceId = residenceIds[page.id];
+    setGalleryImages(page.images);
+    if (!supabaseUrl || !anonKey || !residenceId) return () => { cancelled = true; };
+
+    fetch(`${supabaseUrl}/rest/v1/residence_images?select=storage_path,alt_text,sort_order,created_at&residence_id=eq.${residenceId}&is_published=eq.true&order=sort_order.asc,created_at.asc`, {
+      headers: { apikey: anonKey, Authorization: `Bearer ${anonKey}` }
+    })
+      .then(response => {
+        if (!response.ok) throw new Error('Published residence gallery could not be loaded');
+        return response.json();
+      })
+      .then(rows => {
+        if (cancelled || !Array.isArray(rows)) return;
+        const publishedImages = rows
+          .filter(row => row && typeof row.storage_path === 'string' && row.storage_path.trim())
+          .map(row => [
+            `${supabaseUrl}/storage/v1/object/public/residence-images/${row.storage_path.split('/').map(encodeURIComponent).join('/')}`,
+            (row.alt_text || '').trim() || 'Residence photograph'
+          ]);
+        setGalleryImages([...page.images, ...publishedImages]);
+      })
+      .catch(error => console.warn('House of Amelia published gallery:', error));
+    return () => { cancelled = true; };
+  }, [page]);
+
   useEffect(()=>{
     const base='https://www.houseofamelia.co.ke';
     const url=base+window.location.pathname;
@@ -509,7 +545,7 @@ function ResidenceDetailPage({page,onEnquire}) {
     setMeta('meta[property="og:title"]','property',title);
     setMeta('meta[property="og:description"]','property',desc);
     setMeta('meta[property="og:url"]','property',url);
-    setMeta('meta[property="og:image"]','property',base+page.images[0][0]);
+    setMeta('meta[property="og:image"]','property',base+galleryImages[0][0]);
     setMeta('meta[name="twitter:card"]','name','summary_large_image');
     setMeta('meta[name="twitter:title"]','name',title);
     setMeta('meta[name="twitter:description"]','name',desc);
@@ -517,18 +553,18 @@ function ResidenceDetailPage({page,onEnquire}) {
     if(canonical)canonical.href=url;
     const locality=page.location.includes('Mombasa')?'Mombasa':'Nairobi';
     const schema=[
-      {'@context':'https://schema.org','@type':'LodgingBusiness','name':page.title,'description':desc,'url':url,'image':page.images.map(item=>base+item[0]),'telephone':'+254112415949','address':{'@type':'PostalAddress','addressLocality':locality,'addressCountry':'KE'},'amenityFeature':page.features.map(name=>({'@type':'LocationFeatureSpecification','name':name,'value':true}))},
+      {'@context':'https://schema.org','@type':'LodgingBusiness','name':page.title,'description':desc,'url':url,'image':galleryImages.map(item=>item[0].startsWith('http') ? item[0] : base+item[0]),'telephone':'+254112415949','address':{'@type':'PostalAddress','addressLocality':locality,'addressCountry':'KE'},'amenityFeature':page.features.map(name=>({'@type':'LocationFeatureSpecification','name':name,'value':true}))},
       {'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Home','item':base+'/'},{'@type':'ListItem','position':2,'name':'Residences','item':base+'/#residences'},{'@type':'ListItem','position':3,'name':page.title,'item':url}]}
     ];
     let script=document.getElementById('residence-page-schema');
     if(!script){script=document.createElement('script');script.id='residence-page-schema';script.type='application/ld+json';document.head.appendChild(script);}
     script.textContent=JSON.stringify(schema);
     return ()=>{const node=document.getElementById('residence-page-schema');if(node)node.remove();};
-  },[page]);
+  },[page,galleryImages]);
   return <div id="top"><Header onEnquire={()=>onEnquire(page.id)}/><main className="residence-detail">
-    <section className="detail-hero"><div><span className="eyebrow">HOUSE OF AMELIA RESIDENCE COLLECTION</span><span className="location"><MapPin size={14}/>{page.location}</span><h1>{page.title}</h1><p>{page.subtitle}</p><div className="detail-price"><span>Monthly & extended-stay rates</span><strong>Quotation on request</strong><small>Tailored to your dates, occupancy and length of stay</small></div><button className="button button-gold" onClick={()=>onEnquire(page.id)}>Enquire about this residence <ArrowUpRight size={16}/></button></div><img src={page.images[0][0]} alt={`${page.title} – ${page.images[0][1]}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 900px) 100vw, 55vw" fetchPriority="high" loading="eager" decoding="async"/></section>
+    <section className="detail-hero"><div><span className="eyebrow">HOUSE OF AMELIA RESIDENCE COLLECTION</span><span className="location"><MapPin size={14}/>{page.location}</span><h1>{page.title}</h1><p>{page.subtitle}</p><div className="detail-price"><span>Monthly & extended-stay rates</span><strong>Quotation on request</strong><small>Tailored to your dates, occupancy and length of stay</small></div><button className="button button-gold" onClick={()=>onEnquire(page.id)}>Enquire about this residence <ArrowUpRight size={16}/></button></div><img src={galleryImages[0][0]} alt={`${page.title} – ${galleryImages[0][1]}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 900px) 100vw, 55vw" fetchPriority="high" loading="eager" decoding="async"/></section>
     <section className="detail-facts section-pad" aria-label="Residence at a glance">{page.facts.map(([label,value])=><div key={label}><span>{label}</span><strong>{value}</strong></div>)}</section>
-    <section className="detail-gallery section-pad"><div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the <em>residence.</em></h2></div><p>We are committed to ensuring your stay is comfortable and meets all of your needs.</p></div>{page.galleryNote&&<p className="gallery-verification-note"><strong>Photography note</strong>{page.galleryNote}</p>}<div className="detail-gallery-grid">{page.images.filter(item=>Array.isArray(item)&&typeof item[0]==="string"&&item[0].trim()).map(([src,label])=><figure key={src}><img src={src} alt={`${page.title} – ${label||"Residence photograph"}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" loading="lazy" decoding="async"/><figcaption>{label}</figcaption></figure>)}</div></section>
+    <section className="detail-gallery section-pad"><div className="section-heading"><div><span className="eyebrow">A CLOSER LOOK</span><h2>Explore the <em>residence.</em></h2></div><p>We are committed to ensuring your stay is comfortable and meets all of your needs.</p></div>{page.galleryNote&&<p className="gallery-verification-note"><strong>Photography note</strong>{page.galleryNote}</p>}<div className="detail-gallery-grid">{galleryImages.filter(item=>Array.isArray(item)&&typeof item[0]==="string"&&item[0].trim()).map(([src,label])=><figure key={src}><img src={src} alt={`${page.title} – ${label||"Residence photograph"}`} width={IMAGE_WIDTH} height={IMAGE_HEIGHT} sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" loading="lazy" decoding="async"/><figcaption>{label}</figcaption></figure>)}</div></section>
     <section className="detail-information section-pad"><div><span className="eyebrow">THE DETAILS</span><h2>Comfort for the way<br/><em>you stay.</em></h2><p>{page.intro}</p><ul>{page.features.map(f=><li key={f}><Check size={15}/>{f}</li>)}</ul><p className="detail-note">{page.note}</p></div><aside><span className="eyebrow">PLAN YOUR STAY</span><h3>{page.title}</h3><p>Share your dates, number of guests and expected length of stay. We will confirm availability and provide a tailored quotation.</p><div className="detail-aside-rate">Monthly and extended-stay rates <strong>on request</strong></div><p className="detail-booking-note"><strong>Booking confirmation</strong>Availability, final rates, inclusions and facility access are confirmed directly with House of Amelia before a booking is accepted.</p><button className="button button-dark button-wide" onClick={()=>onEnquire(page.id)}>Check availability <ArrowUpRight size={16}/></button><a href="/#residences" className="text-link">Explore all residences <ArrowRight size={15}/></a></aside></section>
     <section className="detail-more"><span className="eyebrow">MORE FROM HOUSE OF AMELIA</span><h2>Explore our other <em>residences.</em></h2><div><a href="/residences/gemland-executive-residence/">The Olive Gem Residence <ArrowUpRight size={15}/></a><a href="/residences/the-marquis/">The Marquis <ArrowUpRight size={15}/></a><a href="/residences/house-of-amelia-nyali/">House of Amelia Nyali <ArrowUpRight size={15}/></a></div></section>
   </main><footer className="footer"><div className="footer-bottom"><a href="/">House of Amelia</a><span>NAIROBI · MOMBASA · KENYA</span></div></footer></div>;
