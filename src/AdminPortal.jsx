@@ -157,6 +157,31 @@ export default function AdminPortal() {
     }
   }, [session]);
 
+
+  const moveImage = async (image, direction) => {
+    const index = images.findIndex(item => item.id === image.id);
+    const targetIndex = index + direction;
+    if (index < 0 || targetIndex < 0 || targetIndex >= images.length || busy) return;
+    const current = images[index];
+    const target = images[targetIndex];
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await Promise.all([
+        request(`/rest/v1/residence_images?id=eq.${encodeURIComponent(current.id)}`, {
+          method: 'PATCH', token: session.access_token,
+          headers: { Prefer: 'return=minimal' }, body: { sort_order: target.sort_order }
+        }),
+        request(`/rest/v1/residence_images?id=eq.${encodeURIComponent(target.id)}`, {
+          method: 'PATCH', token: session.access_token,
+          headers: { Prefer: 'return=minimal' }, body: { sort_order: current.sort_order }
+        })
+      ]);
+      await loadImages(selected);
+      setNotice('Gallery order updated.');
+    } catch (err) { setError(err.message || 'Could not reorder gallery images.'); }
+    finally { setBusy(false); }
+  };
+
   const setImagePublished = async image => {
     setBusy(true); setError(''); setNotice('');
     try {
@@ -371,6 +396,10 @@ export default function AdminPortal() {
               {images.map(item => <div className="hoa-admin-file" key={item.id}>
                 <img src={item.url} alt={item.alt_text || item.name} loading="lazy"/>
                 <a href={item.url} target="_blank" rel="noreferrer">{item.name}</a>
+                <div className="hoa-admin-upload" style={{marginTop:8,gap:6}}>
+                  <button type="button" className="hoa-admin-button" disabled={busy || images.findIndex(entry => entry.id === item.id) === 0} onClick={() => moveImage(item,-1)}>Move up</button>
+                  <button type="button" className="hoa-admin-button" disabled={busy || images.findIndex(entry => entry.id === item.id) === images.length-1} onClick={() => moveImage(item,1)}>Move down</button>
+                </div>
                 <label className="hoa-admin-check" style={{marginTop:8}}>
                   <input type="checkbox" checked={Boolean(item.is_published)} disabled={busy} onChange={() => setImagePublished(item)}/>
                   Show on public website
