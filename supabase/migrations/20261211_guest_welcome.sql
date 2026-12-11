@@ -27,6 +27,15 @@ create table if not exists public.guest_stays (
   constraint guest_stays_valid_dates check (departure_date >= arrival_date)
 );
 
+-- If guest_stays existed before this migration, CREATE TABLE IF NOT EXISTS
+-- does not add new columns. Add the token hash safely without deleting existing rows.
+alter table public.guest_stays
+  add column if not exists access_token_hash text;
+
+create unique index if not exists guest_stays_access_token_hash_uidx
+  on public.guest_stays (access_token_hash)
+  where access_token_hash is not null;
+
 create index if not exists guest_stays_residence_dates_idx
   on public.guest_stays (residence_id, arrival_date, departure_date);
 
