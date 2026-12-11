@@ -451,7 +451,7 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
 
 /* House of Amelia guest welcome screen — 16:9 television layout */
 .tv-preview{position:relative;isolation:isolate;min-height:100svh;height:100svh;overflow:hidden;background:#10271f;color:#f7f1e5;font-family:inherit}
-.tv-preview-image{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center 48%;filter:saturate(.78)}
+.tv-preview-image{position:absolute;inset:0;z-index:-1;overflow:hidden;background:#10271f}.tv-preview-slide{position:absolute;inset:0;background-size:cover;background-position:center 48%;filter:saturate(.78);transition:opacity 1.8s ease}.tv-preview-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,27,22,.97) 0%,rgba(9,27,22,.88) 42%,rgba(9,27,22,.2) 100%)}
 .tv-topbar{height:13%;min-height:88px;padding:2.5vh 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(222,190,128,.22)}
 .tv-brand{display:flex;align-items:center;gap:15px;font-family:Georgia,serif;font-size:clamp(17px,1.45vw,26px);letter-spacing:.14em}
 .tv-brand img{width:clamp(46px,4vw,68px);height:clamp(46px,4vw,68px);object-fit:contain}
@@ -515,3 +515,5 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
 .house-guide-footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:30px 0;color:#788078;font-size:10px;letter-spacing:.1em}.house-guide-footer a{display:flex;align-items:center;gap:8px;color:#173c36;letter-spacing:0;font-size:13px}
 .house-guide-message{min-height:70vh;display:grid;align-content:center;justify-items:center;text-align:center;padding:24px}.house-guide-message svg{color:#a88954}.house-guide-message h1{font:40px Georgia,serif}.house-guide-message a{color:#9b8051}
 @media(max-width:650px){.house-guide-header{height:72px}.house-guide-brand{font-size:19px}.house-guide-header>span{font-size:8px}.house-guide-wrap{padding:40px 20px 20px}.house-guide-highlight{grid-template-columns:1fr;padding:22px;margin:28px 0}.house-guide-sections{grid-template-columns:1fr}.house-guide-wrap h1{font-size:42px}.house-guide-footer{flex-direction:column}}
+
+.tv-music-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(218,185,124,.55);background:rgba(12,35,27,.65);color:#e4c58d;padding:9px 13px;font-size:11px;letter-spacing:.08em;cursor:pointer}.tv-music-toggle:hover{background:rgba(218,185,124,.14)}@media(max-width:850px){.tv-footer{align-items:center}.tv-music-toggle{margin-left:auto}}
