@@ -7,7 +7,7 @@ const demoHomes = [
   { name: 'House of Amelia Nyali', location: 'Nyali, Mombasa', image: '/assets/images/Coastal Living Room Retreat.webp' }
 ];
 
-export default function WelcomePreview() {
+export default function WelcomePreview({ displayMode = false } = {}) {
   const [guest, setGuest] = useState('Alexandra');
   const [homeIndex, setHomeIndex] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
@@ -33,7 +33,7 @@ export default function WelcomePreview() {
   const time = clock.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
   const date = clock.toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  return <main className="tv-preview">
+  return <main className={`tv-preview${displayMode ? ' tv-display' : ''}`} data-tv-mode={displayMode ? 'display' : 'preview'}>
     <div className="tv-preview-image" style={{ backgroundImage: `linear-gradient(90deg,rgba(9,27,22,.97) 0%,rgba(9,27,22,.88) 42%,rgba(9,27,22,.2) 100%),url("${home.image}")` }} />
     <header className="tv-topbar">
       <div className="tv-brand"><img src="/assets/hoa-logo.png" alt="House of Amelia" /><span>HOUSE <i>of</i> AMELIA<small>PREMIUM SERVICED RESIDENCES</small></span></div>
@@ -55,11 +55,11 @@ export default function WelcomePreview() {
     </section>
     <footer className="tv-footer"><span>HOUSE OF AMELIA <i>·</i> THOUGHTFULLY HOSTED</span><span>WE WISH YOU A WONDERFUL STAY</span></footer>
 
-    <div className="tv-preview-tools">
+    {!displayMode && <div className="tv-preview-tools">
       <div><label htmlFor="tv-guest-name">Preview guest name</label><input id="tv-guest-name" value={guest} onChange={event => setGuest(event.target.value)} /></div>
       <div className="tv-home-switch"><button aria-label="Previous residence" onClick={() => setHomeIndex(index => (index + demoHomes.length - 1) % demoHomes.length)}><ChevronLeft/></button><span>Preview residence {homeIndex + 1} of {demoHomes.length}</span><button aria-label="Next residence" onClick={() => setHomeIndex(index => (index + 1) % demoHomes.length)}><ChevronRight/></button></div>
       <button className="tv-fullscreen" onClick={() => document.documentElement.requestFullscreen?.()}><Maximize2 size={16}/> Full screen</button>
-    </div>
+    </div>}
     {showGuide && <div className="tv-guide-modal" role="dialog" aria-modal="true" onClick={() => setShowGuide(false)}><div onClick={event => event.stopPropagation()}><button onClick={() => setShowGuide(false)}>Close ×</button><BookOpen size={34}/><h2>Your House Guide</h2><p>This preview will later open the digital guest guide with check-in information, appliances, house rules and local recommendations.</p></div></div>}
   </main>;
 }
