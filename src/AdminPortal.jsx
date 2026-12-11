@@ -79,6 +79,7 @@ export default function AdminPortal() {
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState(null);
   const [images, setImages] = useState([]);
+  const [welcomeSettings, setWelcomeSettings] = useState({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(Boolean(getSavedSession()));
@@ -158,6 +159,34 @@ export default function AdminPortal() {
   }, [session]);
 
 
+  const loadWelcomeSettings = async residence => {
+    if (!session?.access_token || !residence?.id) return;
+    try {
+      const rows = await request(`/rest/v1/residence_welcome_settings?select=*&residence_id=eq.${encodeURIComponent(residence.id)}&limit=1`, { token: session.access_token });
+      setWelcomeSettings(rows?.[0] || { wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
+    } catch (err) {
+      setWelcomeSettings({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
+      setError(`Could not load guest welcome settings: ${err.message}`);
+    }
+  };
+
+  const saveWelcomeSettings = async event => {
+    event.preventDefault();
+    if (!selected) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const rows = await request('/rest/v1/residence_welcome_settings?on_conflict=residence_id', {
+        method:'POST', token:session.access_token,
+        headers:{ Prefer:'resolution=merge-duplicates,return=representation' },
+        body:{ residence_id:selected.id, wifi_network:welcomeSettings.wifi_network || '', wifi_password:welcomeSettings.wifi_password || '', guest_assistance_phone:welcomeSettings.guest_assistance_phone || '', house_guide_url:welcomeSettings.house_guide_url || '', welcome_message:welcomeSettings.welcome_message || '', background_image_url:welcomeSettings.background_image_url || '', updated_at:new Date().toISOString() }
+      });
+      if (!rows?.length) throw new Error('No settings were saved. Check the residence owner permissions.');
+      setWelcomeSettings(rows[0]);
+      setNotice('Guest welcome settings saved securely.');
+    } catch(err) { setError(err.message || 'Could not save guest welcome settings.'); }
+    finally { setBusy(false); }
+  };
+
   const moveImage = async (image, direction) => {
     const index = images.findIndex(item => item.id === image.id);
     const targetIndex = index + direction;
@@ -201,6 +230,7 @@ export default function AdminPortal() {
     setSelected(residence); setDraft({ ...residence }); setImages([]); setFile(null);
     setError(''); setNotice('');
     loadImages(residence);
+    loadWelcomeSettings(residence);
   };
 
   const handleLogin = async event => {
@@ -381,6 +411,34 @@ export default function AdminPortal() {
             <label className="hoa-admin-check"><input type="checkbox" checked={Boolean(draft.is_active)} onChange={e => setDraft(v => ({...v,is_active:e.target.checked}))}/> Residence is active</label>
             <div style={{marginTop:22}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Saving…' : 'Save residence details'}</button></div>
           </form>
+
+          <div className="hoa-admin-section">
+            <h3>Guest welcome screen</h3>
+            <p className="hoa-admin-sub">Private Wi-Fi and guest information for this residence. These details are not displayed on public residence pages.</p>
+            <form onSubmit={saveWelcomeSettings}>
+              <div className="hoa-admin-form-grid">
+                <label className="hoa-admin-field">Wi-Fi network name
+                  <input maxLength={120} value={welcomeSettings.wifi_network || ''} onChange={e=>setWelcomeSettings(v=>({...v,wifi_network:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Wi-Fi password
+                  <input type="password" autoComplete="new-password" maxLength={180} value={welcomeSettings.wifi_password || ''} onChange={e=>setWelcomeSettings(v=>({...v,wifi_password:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Guest assistance phone
+                  <input maxLength={40} value={welcomeSettings.guest_assistance_phone || ''} onChange={e=>setWelcomeSettings(v=>({...v,guest_assistance_phone:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">House guide URL
+                  <input type="url" maxLength={500} placeholder="https://..." value={welcomeSettings.house_guide_url || ''} onChange={e=>setWelcomeSettings(v=>({...v,house_guide_url:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field" style={{gridColumn:'1 / -1'}}>Welcome message
+                  <textarea maxLength={1000} value={welcomeSettings.welcome_message || ''} onChange={e=>setWelcomeSettings(v=>({...v,welcome_message:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field" style={{gridColumn:'1 / -1'}}>Background image URL (optional)
+                  <input type="url" maxLength={1000} placeholder="https://..." value={welcomeSettings.background_image_url || ''} onChange={e=>setWelcomeSettings(v=>({...v,background_image_url:e.target.value}))}/>
+                </label>
+              </div>
+              <div style={{marginTop:20}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Saving…' : 'Save guest welcome settings'}</button></div>
+            </form>
+          </div>
 
           <div className="hoa-admin-section">
             <h3>Residence images</h3>
