@@ -497,7 +497,7 @@ function ResidenceDetailPage({page,onEnquire}) {
 
   useEffect(() => {
     let cancelled = false;
-    const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\\/$/, '');
+    const supabaseUrl = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
     const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
     const residenceIds = {
       'gemland-2br': '8b97a8b4-59ff-42c8-ad3a-bab94c34909a',
