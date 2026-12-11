@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AdminPortal from './AdminPortal.jsx';
+import WelcomePreview from './WelcomePreview.jsx';
 import {
   ArrowRight, ArrowUpRight, Building2, CalendarDays, Check, CheckCircle2,
   ChevronDown, Clock3, Globe2, Headphones, MapPin, Menu, MessageCircle,
@@ -656,6 +657,7 @@ export default function App() {
   }, []);
   const enquire=(id,corporate=false)=>{setSelected(id||'gemland-2br');setCorporateMode(corporate);setModal(true)};
   const isPasswordRecovery = typeof window !== 'undefined' && new URLSearchParams((window.location?.hash || '').replace(/^#/, '')).get('type') === 'recovery';
+  if (window.location.pathname.replace(/\\/+$/, '') === '/welcome-preview') return <WelcomePreview />;
   if (window.location.pathname.replace(/\/+$/, '') === '/admin' || isPasswordRecovery) return <AdminPortal />;
   const page = seoPages[window.location.pathname];
   const residencePage = residencePages[window.location.pathname] || dynamicResidencePage;
