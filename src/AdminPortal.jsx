@@ -142,19 +142,35 @@ export default function AdminPortal() {
   const loadImages = useCallback(async residence => {
     if (!session?.access_token || !residence?.id) return;
     try {
-      const objects = await request(`/storage/v1/object/list/${BUCKET}`, {
-        method: 'POST', token: session.access_token,
-        body: { prefix: residence.id, limit: 100, offset: 0, sortBy: { column: 'name', order: 'asc' } }
-      });
-      setImages((objects || []).filter(item => item.name).map(item => ({
-        name: item.name,
-        url: `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${encodeURIComponent(residence.id)}/${encodeURIComponent(item.name)}`
+      const rows = await request(
+        `/rest/v1/residence_images?select=id,storage_path,alt_text,sort_order,is_published,created_at&residence_id=eq.${encodeURIComponent(residence.id)}&order=sort_order.asc,created_at.asc`,
+        { token: session.access_token }
+      );
+      setImages((rows || []).map(item => ({
+        ...item,
+        name: item.storage_path.split('/').pop(),
+        url: `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${item.storage_path.split('/').map(encodeURIComponent).join('/')}`
       })));
     } catch (err) {
       setImages([]);
-      setError(`Property selected, but its image list could not be loaded: ${err.message}`);
+      setError(`Property selected, but its gallery records could not be loaded: ${err.message}`);
     }
   }, [session]);
+
+  const setImagePublished = async image => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const rows = await request(`/rest/v1/residence_images?id=eq.${encodeURIComponent(image.id)}&select=id,is_published`, {
+        method: 'PATCH', token: session.access_token,
+        headers: { Prefer: 'return=representation' },
+        body: { is_published: !image.is_published }
+      });
+      if (!rows?.length) throw new Error('The gallery record was not updated. Check the owner permissions.');
+      setImages(current => current.map(item => item.id === image.id ? { ...item, is_published: rows[0].is_published } : item));
+      setNotice(rows[0].is_published ? 'Image published for the public gallery.' : 'Image hidden from the public gallery.');
+    } catch (err) { setError(err.message || 'Could not update image visibility.'); }
+    finally { setBusy(false); }
+  };
 
   const chooseResidence = residence => {
     setSelected(residence); setDraft({ ...residence }); setImages([]); setFile(null);
@@ -231,9 +247,22 @@ export default function AdminPortal() {
         method: 'POST', token: session.access_token, body: file,
         headers: { 'Content-Type': file.type, 'x-upsert': 'false' }
       });
+      const user = await request('/auth/v1/user', { token: session.access_token });
+      await request('/rest/v1/residence_images', {
+        method: 'POST', token: session.access_token,
+        headers: { Prefer: 'return=minimal' },
+        body: {
+          residence_id: selected.id,
+          storage_path: path,
+          alt_text: file.name.replace(/\\.[^.]+$/, '').replace(/[-_]+/g, ' '),
+          sort_order: images.length,
+          is_published: false,
+          created_by: user.id
+        }
+      });
       setFile(null);
       await loadImages(selected);
-      setNotice('Image uploaded to this residence folder. It is stored safely, but is not yet connected to the public website gallery.');
+      setNotice('Image uploaded and added to the gallery as a draft. Publish it when you are ready for it to appear on the public website.');
     } catch (err) { setError(err.message || 'Image upload failed.'); }
     finally { setBusy(false); }
   };
@@ -330,7 +359,7 @@ export default function AdminPortal() {
 
           <div className="hoa-admin-section">
             <h3>Residence images</h3>
-            <p className="hoa-admin-sub">Upload photographs to this residence's private folder. The public bucket makes uploaded images viewable by URL; owner permissions control uploads.</p>
+            <p className="hoa-admin-sub">Upload photographs and choose which ones appear in the public residence gallery. Draft images are not listed on the website. The Storage bucket is public, so anyone with a direct file URL may still view an image.</p>
             <form className="hoa-admin-upload" onSubmit={uploadImage}>
               <label className="hoa-admin-button"><ImagePlus size={15}/> Choose image
                 <input type="file" accept="image/*" hidden onChange={e => setFile(e.target.files?.[0] || null)}/>
@@ -339,13 +368,18 @@ export default function AdminPortal() {
               <button className="hoa-admin-button primary" type="submit" disabled={!file || busy}><Upload size={14}/> Upload</button>
             </form>
             <div className="hoa-admin-files">
-              {images.map(item => <div className="hoa-admin-file" key={item.name}>
-                <img src={item.url} alt={item.name} loading="lazy"/>
+              {images.map(item => <div className="hoa-admin-file" key={item.id}>
+                <img src={item.url} alt={item.alt_text || item.name} loading="lazy"/>
                 <a href={item.url} target="_blank" rel="noreferrer">{item.name}</a>
+                <label className="hoa-admin-check" style={{marginTop:8}}>
+                  <input type="checkbox" checked={Boolean(item.is_published)} disabled={busy} onChange={() => setImagePublished(item)}/>
+                  Show on public website
+                </label>
+                <small style={{display:'block',marginTop:6,color:'#778078'}}>{item.is_published ? 'Published' : 'Draft — hidden from gallery'}</small>
               </div>)}
               {images.length === 0 && <p className="hoa-admin-note">No uploaded images were found in this residence folder.</p>}
             </div>
-            <p className="hoa-admin-note">Note: these uploads are stored in Supabase Storage. They are not yet wired into the public website's residence galleries because the current residences table has no image or gallery field. No existing website photographs are changed or deleted.</p>
+            <p className="hoa-admin-note">New uploads are saved as unpublished gallery records. Tick “Show on public website” to publish an image. Existing website photographs are not changed or deleted.</p>
           </div>
         </section>}
       </main>}
