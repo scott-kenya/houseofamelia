@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Wifi, Phone, BookOpen, ChevronLeft, ChevronRight, Maximize2, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { Wifi, Phone, BookOpen, ChevronLeft, ChevronRight, Maximize2, Sparkles, Volume2, VolumeX } from 'lucide-react';
 
 const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
@@ -18,8 +18,15 @@ export default function WelcomePreview({ displayMode = false } = {}) {
   const [guestData, setGuestData] = useState(null);
   const [guestLoading, setGuestLoading] = useState(displayMode);
   const [guestError, setGuestError] = useState('');
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [musicPlaying, setMusicPlaying] = useState(false);
+  const audioRef = useRef(null);
   const home = demoHomes[homeIndex];
   const displayHome = displayMode && guestData ? { name: guestData.residence_name || 'House of Amelia', location: guestData.residence_location || '', image: guestData.background_image_url || home.image } : home;
+  const slideshowImages = displayMode && guestData?.image_paths?.length
+    ? guestData.image_paths.map(path => `${SUPABASE_URL}/storage/v1/object/public/residence-images/${String(path).split('/').map(encodeURIComponent).join('/')}`)
+    : [displayHome.image];
+  const musicUrl = displayMode ? guestData?.music_url : '';
   const guestName = displayMode ? (guestData?.guest_name || 'Guest') : (guest.trim() || 'Guest');
   const welcomeMessage = displayMode ? guestData?.welcome_message : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
   const guideUrl = displayMode ? guestData?.house_guide_url : 'https://www.houseofamelia.co.ke/';
@@ -46,6 +53,26 @@ export default function WelcomePreview({ displayMode = false } = {}) {
     return ()=>{ cancelled=true; };
   }, [displayMode]);
 
+  useEffect(() => { setSlideIndex(0); }, [displayHome.name, guestData?.image_paths]);
+
+  useEffect(() => {
+    if (slideshowImages.length < 2) return;
+    const timer = window.setInterval(() => setSlideIndex(index => (index + 1) % slideshowImages.length), 8000);
+    return () => window.clearInterval(timer);
+  }, [slideshowImages.length, displayMode]);
+
+  useEffect(() => {
+    if (!musicUrl || !audioRef.current) return;
+    audioRef.current.play().then(() => setMusicPlaying(true)).catch(() => setMusicPlaying(false));
+  }, [musicUrl]);
+
+  const toggleMusic = async () => {
+    if (!audioRef.current) return;
+    if (musicPlaying) { audioRef.current.pause(); setMusicPlaying(false); return; }
+    try { await audioRef.current.play(); setMusicPlaying(true); }
+    catch { setMusicPlaying(false); }
+  };
+
   useEffect(() => {
     const timer = window.setInterval(() => setClock(new Date()), 30000);
     return () => window.clearInterval(timer);
@@ -66,7 +93,7 @@ export default function WelcomePreview({ displayMode = false } = {}) {
   const date = clock.toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long' });
 
   return <main className={`tv-preview${displayMode ? ' tv-display' : ''}`} data-tv-mode={displayMode ? 'display' : 'preview'}>
-    <div className="tv-preview-image" style={{ backgroundImage: `linear-gradient(90deg,rgba(9,27,22,.97) 0%,rgba(9,27,22,.88) 42%,rgba(9,27,22,.2) 100%),url("${displayHome.image}")` }} />
+    <div className="tv-preview-image">{slideshowImages.map((src,index) => <div key={`${src}-${index}`} className="tv-preview-slide" style={{ backgroundImage:`url("${src}")`, opacity:index === slideIndex ? 1 : 0 }} />)}<div className="tv-preview-shade" /></div>
     <header className="tv-topbar">
       <div className="tv-brand"><img src="/assets/hoa-logo.png" alt="House of Amelia" /><span>HOUSE <i>of</i> AMELIA<small>PREMIUM SERVICED RESIDENCES</small></span></div>
       <div className="tv-date"><span>{date}</span><strong>{time}</strong></div>
@@ -85,7 +112,8 @@ export default function WelcomePreview({ displayMode = false } = {}) {
         <button className="tv-guide" onClick={() => validGuideUrl ? window.open(validGuideUrl, '_blank', 'noopener,noreferrer') : setShowGuide(true)}><span className="tv-qr">{qrUrl ? <img alt="QR code for the House Guide" src={qrUrl} /> : <BookOpen />}</span><span><small>YOUR STAY, MADE SIMPLE</small><strong>Explore the House Guide</strong><em>{validGuideUrl ? 'Scan the QR code or select to open' : 'Your host can share the House Guide'}</em></span><BookOpen/></button>
       </aside>
     </section>
-    <footer className="tv-footer"><span>HOUSE OF AMELIA <i>·</i> THOUGHTFULLY HOSTED</span><span>WE WISH YOU A WONDERFUL STAY</span></footer>
+    <footer className="tv-footer"><span>HOUSE OF AMELIA <i>·</i> THOUGHTFULLY HOSTED</span><span>WE WISH YOU A WONDERFUL STAY</span>{displayMode && musicUrl && <button className="tv-music-toggle" onClick={toggleMusic} aria-label={musicPlaying ? 'Mute welcome music' : 'Play welcome music'}>{musicPlaying ? <Volume2 size={17}/> : <VolumeX size={17}/>} {musicPlaying ? 'Music on' : 'Play music'}</button>}</footer>
+    {displayMode && musicUrl && <audio ref={audioRef} src={musicUrl} loop preload="none" onPause={()=>setMusicPlaying(false)} onPlay={()=>setMusicPlaying(true)} />}
 
     {displayMode && guestLoading && <div className="tv-guide-modal"><div><h2>Preparing your welcome screen…</h2><p>Please wait while we securely load your stay details.</p></div></div>}
     {displayMode && guestError && <div className="tv-guide-modal"><div><h2>Welcome screen unavailable</h2><p>{guestError}</p><p>Please contact your House of Amelia host for assistance.</p></div></div>}
