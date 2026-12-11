@@ -83,7 +83,7 @@ export default function AdminPortal() {
   const [guestForm, setGuestForm] = useState({ guest_name:'', arrival_date:new Date().toISOString().slice(0,10), departure_date:new Date(Date.now()+86400000).toISOString().slice(0,10) });
   const [newGuestLink, setNewGuestLink] = useState('');
   const [houseGuide, setHouseGuide] = useState({ arrival_instructions:'Please coordinate your arrival time with your host before travelling to the residence.', check_in_time:'As confirmed by your host', check_out_time:'As confirmed by your host', appliances:'Your host can assist with operating the television, kitchen appliances, hot water and other facilities.', house_rules:'Please respect neighbours and keep noise to a considerate level. Smoking and parties are not permitted unless your host has expressly agreed.', housekeeping:'For housekeeping, linen changes or additional supplies, please contact guest assistance.', local_recommendations:'Ask your host for recommendations on nearby restaurants, shopping, transport and places of interest.', emergency_info:'For urgent assistance at the residence, contact the guest assistance number shown in this guide. For emergencies, contact the relevant local emergency services.', published:false });
-  const [welcomeSettings, setWelcomeSettings] = useState({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
+  const [welcomeSettings, setWelcomeSettings] = useState({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'', music_url:'' });
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(Boolean(getSavedSession()));
@@ -250,7 +250,7 @@ export default function AdminPortal() {
         await request('/rest/v1/residence_welcome_settings?on_conflict=residence_id', {
           method:'POST', token:session.access_token,
           headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
-          body:{ residence_id:selected.id, wifi_network:welcomeSettings.wifi_network || '', wifi_password:welcomeSettings.wifi_password || '', guest_assistance_phone:welcomeSettings.guest_assistance_phone || '', house_guide_url:guideUrl, welcome_message:welcomeSettings.welcome_message || '', background_image_url:welcomeSettings.background_image_url || '', updated_at:new Date().toISOString() }
+          body:{ residence_id:selected.id, wifi_network:welcomeSettings.wifi_network || '', wifi_password:welcomeSettings.wifi_password || '', guest_assistance_phone:welcomeSettings.guest_assistance_phone || '', house_guide_url:guideUrl, welcome_message:welcomeSettings.welcome_message || '', background_image_url:welcomeSettings.background_image_url || '', music_url:welcomeSettings.music_url || '', updated_at:new Date().toISOString() }
         });
         setWelcomeSettings(v=>({...v,house_guide_url:guideUrl}));
         setNotice('House Guide published. The TV QR code now points to this guide.');
@@ -529,6 +529,10 @@ export default function AdminPortal() {
                 <label className="hoa-admin-field" style={{gridColumn:'1 / -1'}}>Background image URL (optional)
                   <input type="url" maxLength={1000} placeholder="https://..." value={welcomeSettings.background_image_url || ''} onChange={e=>setWelcomeSettings(v=>({...v,background_image_url:e.target.value}))}/>
                 </label>
+                <label className="hoa-admin-field" style={{gridColumn:'1 / -1'}}>Welcome background music URL (optional)
+                  <input type="url" maxLength={1000} placeholder="https://.../welcome-music.mp3" value={welcomeSettings.music_url || ''} onChange={e=>setWelcomeSettings(v=>({...v,music_url:e.target.value}))}/>
+                </label>
+                <p className="hoa-admin-sub" style={{gridColumn:'1 / -1'}}>Use a direct HTTPS link to an MP3 or supported audio file. The TV will attempt to start it; guests can also use the Play Music control if the TV browser blocks autoplay. Published residence photos rotate automatically every 8 seconds.</p>
               </div>
               <div style={{marginTop:20}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Saving…' : 'Save guest welcome settings'}</button></div>
             </form>
