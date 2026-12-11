@@ -84,6 +84,16 @@ export default function AdminPortal() {
   const [loading, setLoading] = useState(Boolean(getSavedSession()));
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [recoverySession, setRecoverySession] = useState(() => {
+    const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    if (params.get('type') !== 'recovery') return null;
+    const access_token = params.get('access_token');
+    const refresh_token = params.get('refresh_token');
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+    return access_token && refresh_token ? { access_token, refresh_token } : { invalid: true };
+  });
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
 
   const signOut = useCallback(async () => {
     const current = session || getSavedSession();
@@ -163,6 +173,24 @@ export default function AdminPortal() {
     finally { setBusy(false); }
   };
 
+  const handlePasswordReset = async event => {
+    event.preventDefault();
+    setBusy(true); setError(''); setNotice('');
+    try {
+      if (!recoverySession?.access_token) throw new Error('This password-reset link is invalid or incomplete. Request a fresh reset email.');
+      if (newPassword.length < 8) throw new Error('Choose a password with at least 8 characters.');
+      if (newPassword !== confirmPassword) throw new Error('The passwords do not match.');
+      await request('/auth/v1/user', { method: 'PUT', token: recoverySession.access_token, body: { password: newPassword } });
+      const data = { ...recoverySession, token_type: 'bearer' };
+      sessionStorage.setItem(SESSION_KEY, JSON.stringify(data));
+      setSession(data); setRecoverySession(null);
+      setNewPassword(''); setConfirmPassword('');
+      setNotice('Your password has been updated. Your admin access is being checked.');
+    } catch (err) {
+      setError(err.message || 'Unable to update your password. The reset link may have expired.');
+    } finally { setBusy(false); }
+  };
+
   const saveResidence = async event => {
     event.preventDefault();
     if (!selected || !draft) return;
@@ -223,7 +251,23 @@ export default function AdminPortal() {
         {!session && <a className="hoa-admin-button" href="/"><ArrowLeft size={15}/> Back to website</a>}
       </header>
 
-      {!session ? <section className="hoa-admin-panel">
+      {!session && recoverySession ? <section className="hoa-admin-panel">
+        <span className="hoa-admin-eyebrow">ACCOUNT SECURITY</span>
+        <h1>Choose a new password.</h1>
+        <p className="hoa-admin-sub">Enter a new password for your House of Amelia administrator account.</p>
+        {recoverySession.invalid && <div className="hoa-admin-error" role="alert">This reset link is incomplete. Please request a fresh password-reset email.</div>}
+        {!recoverySession.invalid && <form onSubmit={handlePasswordReset}>
+          <label className="hoa-admin-field">New password
+            <input type="password" autoComplete="new-password" minLength={8} required value={newPassword} onChange={e => setNewPassword(e.target.value)} placeholder="At least 8 characters"/>
+          </label>
+          <label className="hoa-admin-field">Confirm new password
+            <input type="password" autoComplete="new-password" minLength={8} required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Enter the password again"/>
+          </label>
+          {error && <div className="hoa-admin-error" role="alert">{error}</div>}
+          <button className="hoa-admin-button primary" type="submit" disabled={busy} style={{width:'100%',marginTop:24}}>{busy ? 'Updating password…' : 'Update password'}</button>
+        </form>}
+        <p className="hoa-admin-note">For security, this reset link can only be used while it remains valid.</p>
+      </section> : !session ? <section className="hoa-admin-panel">
         <span className="hoa-admin-eyebrow">PRIVATE MANAGEMENT AREA</span>
         <h1>Welcome back.</h1>
         <p className="hoa-admin-sub">Sign in with your House of Amelia administrator account to manage your residences.</p>
@@ -237,6 +281,7 @@ export default function AdminPortal() {
           {error && <div className="hoa-admin-error" role="alert">{error}</div>}
           <button className="hoa-admin-button primary" type="submit" disabled={busy} style={{width:'100%',marginTop:24}}>{busy ? 'Signing in…' : 'Sign in securely'}</button>
         </form>
+        {error && <div className="hoa-admin-error" role="alert">{error}</div>}
         <p className="hoa-admin-note"><ShieldCheck size={13} style={{verticalAlign:'-2px'}}/> Access is checked against your Supabase residence owner permissions.</p>
       </section> : <main>
         <span className="hoa-admin-eyebrow">HOUSE OF AMELIA · CONTROL CENTRE</span>
