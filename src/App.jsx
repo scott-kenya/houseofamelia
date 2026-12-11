@@ -635,7 +635,7 @@ export default function App() {
     return () => { cancelled = true; };
   }, []);
   useEffect(() => {
-    const path = window.location.pathname.replace(/^\\/+|\\/+$/g, '');
+    const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
     if (!path.startsWith('residences/')) { setDynamicResidencePage(null); return; }
     if (residencePages[window.location.pathname]) { setDynamicResidencePage(null); return; }
     const slug = path.slice('residences/'.length);
