@@ -218,9 +218,9 @@ export default function AdminPortal() {
     if (!session?.access_token || !residence?.id) return;
     try {
       const rows = await request(`/rest/v1/residence_welcome_settings?select=*&residence_id=eq.${encodeURIComponent(residence.id)}&limit=1`, { token: session.access_token });
-      setWelcomeSettings(rows?.[0] || { wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
+      setWelcomeSettings(rows?.[0] || { wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'', music_url:'' });
     } catch (err) {
-      setWelcomeSettings({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
+      setWelcomeSettings({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'', music_url:'' });
       setError(`Could not load guest welcome settings: ${err.message}`);
     }
   };
@@ -269,7 +269,7 @@ export default function AdminPortal() {
       const rows = await request('/rest/v1/residence_welcome_settings?on_conflict=residence_id', {
         method:'POST', token:session.access_token,
         headers:{ Prefer:'resolution=merge-duplicates,return=representation' },
-        body:{ residence_id:selected.id, wifi_network:welcomeSettings.wifi_network || '', wifi_password:welcomeSettings.wifi_password || '', guest_assistance_phone:welcomeSettings.guest_assistance_phone || '', house_guide_url:welcomeSettings.house_guide_url || '', welcome_message:welcomeSettings.welcome_message || '', background_image_url:welcomeSettings.background_image_url || '', updated_at:new Date().toISOString() }
+        body:{ residence_id:selected.id, wifi_network:welcomeSettings.wifi_network || '', wifi_password:welcomeSettings.wifi_password || '', guest_assistance_phone:welcomeSettings.guest_assistance_phone || '', house_guide_url:welcomeSettings.house_guide_url || '', welcome_message:welcomeSettings.welcome_message || '', background_image_url:welcomeSettings.background_image_url || '', music_url:welcomeSettings.music_url || '', updated_at:new Date().toISOString() }
       });
       if (!rows?.length) throw new Error('No settings were saved. Check the residence owner permissions.');
       setWelcomeSettings(rows[0]);
