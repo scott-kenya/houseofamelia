@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import AdminPortal from './AdminPortal.jsx';
 import WelcomePreview from './WelcomePreview.jsx';
+import HouseGuide from './HouseGuide.jsx';
 import {
   ArrowRight, ArrowUpRight, Building2, CalendarDays, Check, CheckCircle2,
   ChevronDown, Clock3, Globe2, Headphones, MapPin, Menu, MessageCircle,
@@ -658,6 +659,7 @@ export default function App() {
   const enquire=(id,corporate=false)=>{setSelected(id||'gemland-2br');setCorporateMode(corporate);setModal(true)};
   const isPasswordRecovery = typeof window !== 'undefined' && new URLSearchParams((window.location?.hash || '').replace(/^#/, '')).get('type') === 'recovery';
   const welcomePath = window.location.pathname.replace(/\/+$/, '');
+  if (welcomePath.startsWith('/house-guide/')) return <HouseGuide />;
   if (welcomePath === '/welcome-preview' || welcomePath.startsWith('/welcome-preview/')) return <WelcomePreview />;
   if (welcomePath === '/welcome' || welcomePath.startsWith('/welcome/')) return <WelcomePreview displayMode />;
   if (window.location.pathname.replace(/\/+$/, '') === '/admin' || isPasswordRecovery) return <AdminPortal />;
