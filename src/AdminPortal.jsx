@@ -82,6 +82,7 @@ export default function AdminPortal() {
   const [guestStays, setGuestStays] = useState([]);
   const [guestForm, setGuestForm] = useState({ guest_name:'', arrival_date:new Date().toISOString().slice(0,10), departure_date:new Date(Date.now()+86400000).toISOString().slice(0,10) });
   const [newGuestLink, setNewGuestLink] = useState('');
+  const [houseGuide, setHouseGuide] = useState({ arrival_instructions:'Please coordinate your arrival time with your host before travelling to the residence.', check_in_time:'As confirmed by your host', check_out_time:'As confirmed by your host', appliances:'Your host can assist with operating the television, kitchen appliances, hot water and other facilities.', house_rules:'Please respect neighbours and keep noise to a considerate level. Smoking and parties are not permitted unless your host has expressly agreed.', housekeeping:'For housekeeping, linen changes or additional supplies, please contact guest assistance.', local_recommendations:'Ask your host for recommendations on nearby restaurants, shopping, transport and places of interest.', emergency_info:'For urgent assistance at the residence, contact the guest assistance number shown in this guide. For emergencies, contact the relevant local emergency services.', published:false });
   const [welcomeSettings, setWelcomeSettings] = useState({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -224,6 +225,42 @@ export default function AdminPortal() {
     }
   };
 
+  const loadHouseGuide = async residence => {
+    if (!session?.access_token || !residence?.id) return;
+    try {
+      const rows = await request(`/rest/v1/residence_house_guides?select=*&residence_id=eq.${encodeURIComponent(residence.id)}&limit=1`, { token:session.access_token });
+      setHouseGuide(rows?.[0] || { arrival_instructions:'Please coordinate your arrival time with your host before travelling to the residence.', check_in_time:'As confirmed by your host', check_out_time:'As confirmed by your host', appliances:'Your host can assist with operating the television, kitchen appliances, hot water and other facilities.', house_rules:'Please respect neighbours and keep noise to a considerate level. Smoking and parties are not permitted unless your host has expressly agreed.', housekeeping:'For housekeeping, linen changes or additional supplies, please contact guest assistance.', local_recommendations:'Ask your host for recommendations on nearby restaurants, shopping, transport and places of interest.', emergency_info:'For urgent assistance at the residence, contact the guest assistance number shown in this guide. For emergencies, contact the relevant local emergency services.', published:false });
+    } catch(err) { setHouseGuide({ arrival_instructions:'Please coordinate your arrival time with your host before travelling to the residence.', check_in_time:'As confirmed by your host', check_out_time:'As confirmed by your host', appliances:'Your host can assist with operating the television, kitchen appliances, hot water and other facilities.', house_rules:'Please respect neighbours and keep noise to a considerate level. Smoking and parties are not permitted unless your host has expressly agreed.', housekeeping:'For housekeeping, linen changes or additional supplies, please contact guest assistance.', local_recommendations:'Ask your host for recommendations on nearby restaurants, shopping, transport and places of interest.', emergency_info:'For urgent assistance at the residence, contact the guest assistance number shown in this guide. For emergencies, contact the relevant local emergency services.', published:false }); setError(`Could not load House Guide: ${err.message}`); }
+  };
+
+  const saveHouseGuide = async event => {
+    event.preventDefault();
+    if (!selected) return;
+    setBusy(true); setError(''); setNotice('');
+    try {
+      const guideUrl = window.location.origin + '/house-guide/' + selected.slug + '/';
+      const rows = await request('/rest/v1/residence_house_guides?on_conflict=residence_id', {
+        method:'POST', token:session.access_token,
+        headers:{ Prefer:'resolution=merge-duplicates,return=representation' },
+        body:{ residence_id:selected.id, ...houseGuide, updated_at:new Date().toISOString() }
+      });
+      if (!rows?.length) throw new Error('No House Guide changes were saved. Check owner permissions.');
+      setHouseGuide(rows[0]);
+      if (rows[0].published) {
+        await request('/rest/v1/residence_welcome_settings?on_conflict=residence_id', {
+          method:'POST', token:session.access_token,
+          headers:{ Prefer:'resolution=merge-duplicates,return=minimal' },
+          body:{ residence_id:selected.id, wifi_network:welcomeSettings.wifi_network || '', wifi_password:welcomeSettings.wifi_password || '', guest_assistance_phone:welcomeSettings.guest_assistance_phone || '', house_guide_url:guideUrl, welcome_message:welcomeSettings.welcome_message || '', background_image_url:welcomeSettings.background_image_url || '', updated_at:new Date().toISOString() }
+        });
+        setWelcomeSettings(v=>({...v,house_guide_url:guideUrl}));
+        setNotice('House Guide published. The TV QR code now points to this guide.');
+      } else {
+        setNotice('House Guide saved as a draft. Publish it to activate the TV QR code.');
+      }
+    } catch(err) { setError(err.message || 'Could not save the House Guide.'); }
+    finally { setBusy(false); }
+  };
+
   const saveWelcomeSettings = async event => {
     event.preventDefault();
     if (!selected) return;
@@ -285,6 +322,7 @@ export default function AdminPortal() {
     setError(''); setNotice('');
     loadImages(residence);
     loadWelcomeSettings(residence);
+    loadHouseGuide(residence);
     loadGuestStays(residence);
     setNewGuestLink('');
   };
@@ -493,6 +531,42 @@ export default function AdminPortal() {
                 </label>
               </div>
               <div style={{marginTop:20}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Saving…' : 'Save guest welcome settings'}</button></div>
+            </form>
+          </div>
+
+          <div className="hoa-admin-section">
+            <h3>Digital House Guide</h3>
+            <p className="hoa-admin-sub">Create the guest handbook for this residence. Save it as a draft while details are being completed, then publish it to activate the QR code on the TV welcome screen.</p>
+            <form onSubmit={saveHouseGuide}>
+              <div className="hoa-admin-form-grid">
+                <label className="hoa-admin-field">Arrival instructions
+                  <textarea maxLength={3000} value={houseGuide.arrival_instructions || ''} onChange={e=>setHouseGuide(v=>({...v,arrival_instructions:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Check-in time
+                  <input maxLength={120} value={houseGuide.check_in_time || ''} onChange={e=>setHouseGuide(v=>({...v,check_in_time:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Check-out time
+                  <input maxLength={120} value={houseGuide.check_out_time || ''} onChange={e=>setHouseGuide(v=>({...v,check_out_time:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Using appliances & facilities
+                  <textarea maxLength={3000} value={houseGuide.appliances || ''} onChange={e=>setHouseGuide(v=>({...v,appliances:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">House rules
+                  <textarea maxLength={3000} value={houseGuide.house_rules || ''} onChange={e=>setHouseGuide(v=>({...v,house_rules:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Housekeeping & support
+                  <textarea maxLength={3000} value={houseGuide.housekeeping || ''} onChange={e=>setHouseGuide(v=>({...v,housekeeping:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Local recommendations
+                  <textarea maxLength={3000} value={houseGuide.local_recommendations || ''} onChange={e=>setHouseGuide(v=>({...v,local_recommendations:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Safety & emergency information
+                  <textarea maxLength={3000} value={houseGuide.emergency_info || ''} onChange={e=>setHouseGuide(v=>({...v,emergency_info:e.target.value}))}/>
+                </label>
+              </div>
+              <label className="hoa-admin-check"><input type="checkbox" checked={Boolean(houseGuide.published)} onChange={e=>setHouseGuide(v=>({...v,published:e.target.checked}))}/> Publish this House Guide</label>
+              <p className="hoa-admin-sub">Guide address: {window.location.origin}/house-guide/{selected.slug}/</p>
+              <div style={{marginTop:18}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Saving…' : 'Save House Guide'}</button></div>
             </form>
           </div>
 
