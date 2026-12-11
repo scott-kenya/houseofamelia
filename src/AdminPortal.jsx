@@ -79,6 +79,9 @@ export default function AdminPortal() {
   const [selected, setSelected] = useState(null);
   const [draft, setDraft] = useState(null);
   const [images, setImages] = useState([]);
+  const [guestStays, setGuestStays] = useState([]);
+  const [guestForm, setGuestForm] = useState({ guest_name:'', arrival_date:new Date().toISOString().slice(0,10), departure_date:new Date(Date.now()+86400000).toISOString().slice(0,10) });
+  const [newGuestLink, setNewGuestLink] = useState('');
   const [welcomeSettings, setWelcomeSettings] = useState({ wifi_network:'', wifi_password:'', guest_assistance_phone:'+254 112 415 949', house_guide_url:'', welcome_message:'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.', background_image_url:'' });
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -159,6 +162,57 @@ export default function AdminPortal() {
   }, [session]);
 
 
+  const loadGuestStays = async residence => {
+    if (!session?.access_token || !residence?.id) return;
+    try {
+      const rows = await request(`/rest/v1/guest_stays?select=id,guest_name,arrival_date,departure_date,is_active,created_at&residence_id=eq.${encodeURIComponent(residence.id)}&order=arrival_date.desc&limit=50`, { token:session.access_token });
+      setGuestStays(rows || []);
+    } catch(err) {
+      setGuestStays([]);
+      setError(`Could not load guest stays: ${err.message}`);
+    }
+  };
+
+  const createGuestStay = async event => {
+    event.preventDefault();
+    if (!selected) return;
+    setBusy(true); setError(''); setNotice(''); setNewGuestLink('');
+    try {
+      const guestName = guestForm.guest_name.trim();
+      if (!guestName) throw new Error('Enter the guest name.');
+      if (!guestForm.arrival_date || !guestForm.departure_date || guestForm.departure_date < guestForm.arrival_date) throw new Error('Check the arrival and departure dates.');
+      const bytes = new Uint8Array(32);
+      window.crypto.getRandomValues(bytes);
+      const token = Array.from(bytes, byte => byte.toString(16).padStart(2,'0')).join('');
+      const digest = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
+      const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2,'0')).join('');
+      await request('/rest/v1/guest_stays', {
+        method:'POST', token:session.access_token,
+        headers:{ Prefer:'return=minimal' },
+        body:{ residence_id:selected.id, guest_name:guestName, arrival_date:guestForm.arrival_date, departure_date:guestForm.departure_date, access_token_hash:tokenHash, is_active:true }
+      });
+      const link = `${window.location.origin}/welcome/?token=${encodeURIComponent(token)}`;
+      setNewGuestLink(link);
+      setGuestForm(v=>({...v,guest_name:''}));
+      await loadGuestStays(selected);
+      setNotice('Guest stay created. Copy the private TV link now; the raw access token is not stored and cannot be retrieved later.');
+    } catch(err) { setError(err.message || 'Could not create guest stay.'); }
+    finally { setBusy(false); }
+  };
+
+  const setGuestStayActive = async stay => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await request(`/rest/v1/guest_stays?id=eq.${encodeURIComponent(stay.id)}`, {
+        method:'PATCH', token:session.access_token,
+        headers:{ Prefer:'return=minimal' }, body:{ is_active:!stay.is_active }
+      });
+      await loadGuestStays(selected);
+      setNotice(stay.is_active ? 'Guest TV access disabled.' : 'Guest stay reactivated. The original TV link remains valid.');
+    } catch(err) { setError(err.message || 'Could not update guest access.'); }
+    finally { setBusy(false); }
+  };
+
   const loadWelcomeSettings = async residence => {
     if (!session?.access_token || !residence?.id) return;
     try {
@@ -231,6 +285,8 @@ export default function AdminPortal() {
     setError(''); setNotice('');
     loadImages(residence);
     loadWelcomeSettings(residence);
+    loadGuestStays(residence);
+    setNewGuestLink('');
   };
 
   const handleLogin = async event => {
@@ -438,6 +494,38 @@ export default function AdminPortal() {
               </div>
               <div style={{marginTop:20}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Saving…' : 'Save guest welcome settings'}</button></div>
             </form>
+          </div>
+
+          <div className="hoa-admin-section">
+            <h3>Guest stays & TV access</h3>
+            <p className="hoa-admin-sub">Create a dated guest stay and generate a private link for the residence TV. Share the link only with the relevant guest or install it on the TV for their stay.</p>
+            <form onSubmit={createGuestStay}>
+              <div className="hoa-admin-form-grid">
+                <label className="hoa-admin-field">Guest name
+                  <input required maxLength={120} value={guestForm.guest_name} onChange={e=>setGuestForm(v=>({...v,guest_name:e.target.value}))} placeholder="Guest name"/>
+                </label>
+                <label className="hoa-admin-field">Arrival date
+                  <input type="date" required value={guestForm.arrival_date} onChange={e=>setGuestForm(v=>({...v,arrival_date:e.target.value}))}/>
+                </label>
+                <label className="hoa-admin-field">Departure date
+                  <input type="date" required min={guestForm.arrival_date} value={guestForm.departure_date} onChange={e=>setGuestForm(v=>({...v,departure_date:e.target.value}))}/>
+                </label>
+              </div>
+              <div style={{marginTop:18}}><button className="hoa-admin-button primary" type="submit" disabled={busy}><Save size={14}/> {busy ? 'Creating…' : 'Create guest stay & TV link'}</button></div>
+            </form>
+            {newGuestLink && <div className="hoa-admin-notice" style={{marginTop:18}}>
+              <strong>Private TV link — copy it now</strong>
+              <input readOnly value={newGuestLink} style={{display:'block',width:'100%',marginTop:9,padding:10,border:'1px solid #cbd8cb',background:'#fff',color:'#25352e'}} onFocus={e=>e.target.select()}/>
+              <button type="button" className="hoa-admin-button" style={{marginTop:10}} onClick={()=>{navigator.clipboard?.writeText(newGuestLink);setNotice('TV link copied.');}}>Copy TV link</button>
+              <a href={newGuestLink} target="_blank" rel="noreferrer" style={{marginLeft:14,color:'#315447',fontSize:12}}>Open TV screen</a>
+              <p style={{fontSize:11,marginBottom:0}}>The link contains the guest access token. It is shown only at creation; if lost, disable this stay and create a new one.</p>
+            </div>}
+            <div style={{marginTop:22}}>
+              {guestStays.length ? guestStays.map(stay=><div key={stay.id} style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:14,flexWrap:'wrap',borderTop:'1px solid #e7e7df',padding:'13px 0'}}>
+                <div><strong style={{fontSize:13}}>{stay.guest_name}</strong><div style={{fontSize:11,color:'#778078',marginTop:5}}>{stay.arrival_date} — {stay.departure_date}</div><small style={{color:stay.is_active?'#38654b':'#8b3324'}}>{stay.is_active?'Access enabled':'Access disabled'}</small></div>
+                <button type="button" className="hoa-admin-button" disabled={busy} onClick={()=>setGuestStayActive(stay)}>{stay.is_active?'Disable TV access':'Reactivate access'}</button>
+              </div>) : <p className="hoa-admin-note">No guest stays have been created for this residence yet.</p>}
+            </div>
           </div>
 
           <div className="hoa-admin-section">
