@@ -657,7 +657,9 @@ export default function App() {
   }, []);
   const enquire=(id,corporate=false)=>{setSelected(id||'gemland-2br');setCorporateMode(corporate);setModal(true)};
   const isPasswordRecovery = typeof window !== 'undefined' && new URLSearchParams((window.location?.hash || '').replace(/^#/, '')).get('type') === 'recovery';
-  if (window.location.pathname.startsWith('/welcome-preview')) return <WelcomePreview />;
+  const welcomePath = window.location.pathname.replace(/\\/+$/, '');
+  if (welcomePath === '/welcome-preview' || welcomePath.startsWith('/welcome-preview/')) return <WelcomePreview />;
+  if (welcomePath === '/welcome' || welcomePath.startsWith('/welcome/')) return <WelcomePreview displayMode />;
   if (window.location.pathname.replace(/\/+$/, '') === '/admin' || isPasswordRecovery) return <AdminPortal />;
   const page = seoPages[window.location.pathname];
   const residencePage = residencePages[window.location.pathname] || dynamicResidencePage;
