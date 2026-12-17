@@ -517,3 +517,107 @@ html, body, #root { max-width: 100%; overflow-x: hidden; }
 @media(max-width:650px){.house-guide-header{height:72px}.house-guide-brand{font-size:19px}.house-guide-header>span{font-size:8px}.house-guide-wrap{padding:40px 20px 20px}.house-guide-highlight{grid-template-columns:1fr;padding:22px;margin:28px 0}.house-guide-sections{grid-template-columns:1fr}.house-guide-wrap h1{font-size:42px}.house-guide-footer{flex-direction:column}}
 
 .tv-music-toggle{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(218,185,124,.55);background:rgba(12,35,27,.65);color:#e4c58d;padding:9px 13px;font-size:11px;letter-spacing:.08em;cursor:pointer}.tv-music-toggle:hover{background:rgba(218,185,124,.14)}@media(max-width:850px){.tv-footer{align-items:center}.tv-music-toggle{margin-left:auto}}
+
+
+/* Final TV welcome polish — premium guest-facing hierarchy */
+.tv-residence-display .tv-preview-shade{
+  background:
+    linear-gradient(90deg,rgba(7,22,17,.985) 0%,rgba(7,22,17,.90) 38%,rgba(7,22,17,.48) 68%,rgba(7,22,17,.22) 100%),
+    linear-gradient(0deg,rgba(7,22,17,.52),transparent 42%);
+}
+.tv-residence-display .tv-topbar{
+  border-bottom-color:rgba(228,197,141,.30);
+}
+.tv-residence-display .tv-brand{
+  letter-spacing:.16em;
+}
+.tv-residence-display .tv-date strong{
+  letter-spacing:.01em;
+}
+.tv-residence-display .tv-welcome-copy h1{
+  max-width:850px;
+  text-shadow:0 4px 24px rgba(0,0,0,.22);
+}
+.tv-residence-display .tv-intro{
+  max-width:650px;
+  margin-bottom:0;
+}
+.tv-residence-display .tv-property{
+  margin-top:30px;
+  padding-left:22px;
+  border-left-width:2px;
+}
+.tv-residence-display .tv-property p{
+  margin:0;
+}
+.tv-stay-dates{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin-top:15px;
+  padding-top:13px;
+  border-top:1px solid rgba(228,197,141,.20);
+}
+.tv-stay-dates span{
+  color:#d9bd88;
+  font-size:9px;
+  letter-spacing:.18em;
+}
+.tv-stay-dates strong{
+  color:#f5efe2;
+  font:400 clamp(13px,.95vw,16px) Georgia,serif;
+}
+.tv-residence-display .tv-info-panel{
+  border-color:rgba(228,197,141,.48);
+  border-radius:2px;
+  padding:clamp(24px,2.7vw,44px);
+}
+.tv-residence-display .tv-info-item{
+  padding:10px 0 21px;
+  margin-bottom:16px;
+}
+.tv-residence-display .tv-icon{
+  width:46px;
+  height:46px;
+}
+.tv-residence-display .tv-guide{
+  margin-top:14px;
+  padding:15px 0 3px;
+  border-top:1px solid rgba(228,197,141,.20);
+}
+.tv-assistance{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  margin:2px 0 3px;
+  padding:11px 14px;
+  border:1px solid rgba(228,197,141,.48);
+  background:rgba(228,197,141,.08);
+  color:#e4c58d;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+.tv-assistance:hover:not(:disabled){
+  background:rgba(228,197,141,.16);
+  border-color:#e4c58d;
+}
+.tv-assistance:disabled{
+  opacity:.55;
+  cursor:default;
+}
+.tv-residence-display .tv-footer{
+  color:#cfc6b5;
+}
+@media(max-width:1100px) and (min-width:851px){
+  .tv-content{
+    padding-left:5vw;
+    padding-right:5vw;
+    gap:3vw;
+  }
+  .tv-welcome-copy h1{font-size:clamp(46px,4.7vw,70px)}
+  .tv-info-panel{padding:22px}
+}
