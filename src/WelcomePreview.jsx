@@ -16,14 +16,14 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
   const [showGuide, setShowGuide] = useState(false);
   const [clock, setClock] = useState(() => new Date());
   const [guestData, setGuestData] = useState(null);
-  const [guestLoading, setGuestLoading] = useState(displayMode && !tvMode);
+  const [guestLoading, setGuestLoading] = useState(displayMode);
   const [guestError, setGuestError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const audioRef = useRef(null);
   const home = demoHomes[homeIndex];
   const tvHomes = {
-    olivegem: { name: 'The Olive Gem Residence', location: 'Westlands, Nairobi', image: '/assets/images/living.webp' }
+    olivegem: { residenceId: '8b97a8b4-59ff-42c8-ad3a-bab94c34909a', name: 'The Olive Gem Residence', location: 'Westlands, Nairobi', image: '/assets/images/living.webp' }
   };
   const tvHome = tvHomes[residenceSlug] || tvHomes.olivegem;
   const displayHome = tvMode
@@ -35,37 +35,61 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
     ? guestData.image_paths.map(path => `${SUPABASE_URL}/storage/v1/object/public/residence-images/${String(path).split('/').map(encodeURIComponent).join('/')}`)
     : [displayHome.image];
   const musicUrl = displayMode && guestData ? guestData?.music_url : '';
-  const guestName = tvMode ? '' : displayMode ? (guestData?.guest_name || 'Guest') : (guest.trim() || 'Guest');
-  const welcomeMessage = tvMode ? 'Welcome to The Olive Gem. We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.' : displayMode ? guestData?.welcome_message : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
-  const guideUrl = tvMode ? 'https://www.houseofamelia.co.ke/' : displayMode ? guestData?.house_guide_url : 'https://www.houseofamelia.co.ke/';
+  const guestName = displayMode ? (guestData?.guest_name || '') : (guest.trim() || 'Guest');
+  const welcomeMessage = displayMode ? (guestData?.welcome_message || 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.') : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
+  const guideUrl = displayMode ? (guestData?.house_guide_url || 'https://www.houseofamelia.co.ke/') : 'https://www.houseofamelia.co.ke/';
   const validGuideUrl = (() => { try { const url = new URL(guideUrl || ''); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } })();
   const qrUrl = validGuideUrl ? 'https://api.qrserver.com/v1/create-qr-code/?size=116x116&data=' + encodeURIComponent(validGuideUrl) : '';
 
   useEffect(() => {
     if (!displayMode) return;
     let cancelled = false;
-    const token = new URLSearchParams(window.location.search).get('token');
-    if (!token) {
-      if (!tvMode) setGuestError('This TV welcome link is missing or invalid.');
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get('token');
+
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+      setGuestError('The welcome screen is not configured.');
       setGuestLoading(false);
       return;
     }
-    if (token.length < 32 || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
-      setGuestError('This TV welcome link is missing or invalid.'); setGuestLoading(false); return;
+
+    const endpoint = tvMode
+      ? '/rest/v1/rpc/get_tv_welcome'
+      : '/rest/v1/rpc/get_guest_welcome';
+
+    const body = tvMode
+      ? { p_residence_id: tvHome.residenceId }
+      : { p_access_token: token };
+
+    if (!tvMode && (!token || token.length < 32)) {
+      setGuestError('This guest welcome link is missing or invalid.');
+      setGuestLoading(false);
+      return;
     }
-    fetch(SUPABASE_URL + '/rest/v1/rpc/get_guest_welcome', {
-      method:'POST', headers:{ apikey:SUPABASE_ANON_KEY, Authorization:'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type':'application/json' },
-      body:JSON.stringify({ p_access_token:token })
+
+    fetch(SUPABASE_URL + endpoint, {
+      method:'POST',
+      headers:{
+        apikey:SUPABASE_ANON_KEY,
+        Authorization:'Bearer ' + SUPABASE_ANON_KEY,
+        'Content-Type':'application/json',
+        'Cache-Control':'no-cache'
+      },
+      body:JSON.stringify(body),
+      cache:'no-store'
     }).then(async response => {
       const payload = await response.json().catch(()=>null);
       if (!response.ok) throw new Error(payload?.message || payload?.details || 'Unable to load this welcome screen.');
-      if (!payload || typeof payload !== 'object') throw new Error('This guest stay is not currently valid.');
+      if (!payload || typeof payload !== 'object') throw new Error('This welcome screen could not be loaded.');
       if (!cancelled) setGuestData(payload);
-    }).catch(err => { if (!cancelled) setGuestError(err.message || 'This guest stay is not currently valid.'); })
-      .finally(()=>{ if (!cancelled) setGuestLoading(false); });
-    return ()=>{ cancelled=true; };
-  }, [displayMode]);
+    }).catch(err => {
+      if (!cancelled) setGuestError(err.message || 'This welcome screen could not be loaded.');
+    }).finally(()=>{
+      if (!cancelled) setGuestLoading(false);
+    });
 
+    return ()=>{ cancelled=true; };
+  }, [displayMode, tvMode, residenceSlug, tvHome.residenceId]);
   useEffect(() => { setSlideIndex(0); }, [displayHome.name, guestData?.image_paths]);
 
   useEffect(() => {
@@ -114,7 +138,7 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
     <section className="tv-content">
       <div className="tv-welcome-copy">
         <span className="tv-eyebrow"><Sparkles size={17}/> A WARM WELCOME</span>
-        <h1>{tvMode ? <>Welcome Home.<br/><em>We are delighted to host you.</em></> : <>Welcome Home,<br/><em>{guestName}.</em></>}</h1>
+        <h1>{guestName ? <>Welcome Home,<br/><em>{guestName}.</em></> : <>Welcome Home.<br/><em>We are delighted to host you.</em></>}</h1>
         <p className="tv-intro">{welcomeMessage || (displayMode ? 'We are delighted to welcome you.' : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.')}</p>
         <div className="tv-property"><span>YOUR RESIDENCE</span><h2>{displayHome.name}</h2><p>{displayHome.location}</p></div>
         <p className="tv-message">May your stay be comfortable, memorable and everything you hoped for.</p>
