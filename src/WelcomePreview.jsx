@@ -18,6 +18,7 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
   const [guestData, setGuestData] = useState(null);
   const [guestLoading, setGuestLoading] = useState(displayMode);
   const [guestError, setGuestError] = useState('');
+  const [tvPairing, setTvPairing] = useState(false);
   const [slideIndex, setSlideIndex] = useState(0);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const audioRef = useRef(null);
@@ -62,15 +63,35 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
     }
 
     const endpoint = tvMode
-      ? '/rest/v1/rpc/get_tv_welcome'
+      ? '/rest/v1/rpc/get_tv_welcome_secure'
       : '/rest/v1/rpc/get_guest_welcome';
+
+    const getStoredTvDeviceToken = () => {
+      try { return window.localStorage.getItem('hoa_tv_device_token_' + tvHome.residenceId) || ''; }
+      catch { return ''; }
+    };
+
+    const claimTvPairing = async (pairingToken) => {
+      const deviceToken = window.crypto?.randomUUID?.() || ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+      const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/claim_tv_pairing', {
+        method:'POST',
+        headers:{ apikey:SUPABASE_ANON_KEY, Authorization:'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type':'application/json' },
+        body:JSON.stringify({ p_residence_id: tvHome.residenceId, p_pairing_token: pairingToken, p_device_token: deviceToken }),
+        cache:'no-store'
+      });
+      const payload = await response.json().catch(()=>null);
+      if (!response.ok || payload !== true) throw new Error('This TV pairing link is invalid or has expired.');
+      try { window.localStorage.setItem('hoa_tv_device_token_' + tvHome.residenceId, deviceToken); } catch {}
+      window.history.replaceState({}, document.title, window.location.pathname);
+      return deviceToken;
+    };
 
     const loadWelcomeData = async (initialLoad = false) => {
       if (cancelled) return;
       if (initialLoad) setGuestLoading(true);
 
       const body = tvMode
-        ? { p_residence_id: tvHome.residenceId }
+        ? { p_residence_id: tvHome.residenceId, p_device_token: getStoredTvDeviceToken() }
         : { p_access_token: token };
 
       try {
@@ -89,6 +110,10 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
         const payload = await response.json().catch(()=>null);
         if (!response.ok) throw new Error(payload?.message || payload?.details || 'Unable to load this welcome screen.');
         if (!payload || typeof payload !== 'object') throw new Error('This welcome screen could not be loaded.');
+        if (tvMode && payload.authorized === false) {
+          if (!cancelled) { setGuestData(null); setGuestError('This TV needs to be paired with House of Amelia.'); }
+          return;
+        }
 
         if (!cancelled) {
           setGuestData(payload);
@@ -105,7 +130,20 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
       }
     };
 
-    loadWelcomeData(true);
+    const pairingToken = tvMode ? params.get('pair') : null;
+    const prepareTv = async () => {
+      if (!tvMode) { await loadWelcomeData(true); return; }
+      try {
+        setTvPairing(Boolean(pairingToken));
+        if (pairingToken) await claimTvPairing(pairingToken);
+        await loadWelcomeData(true);
+      } catch (err) {
+        if (!cancelled) { setGuestError(err.message || 'This TV could not be paired.'); setGuestLoading(false); }
+      } finally {
+        if (!cancelled) setTvPairing(false);
+      }
+    };
+    prepareTv();
 
     // The TV stays on this page for long periods. Refreshing the live
     // welcome record every minute means admin changes and checkout dates
@@ -181,8 +219,8 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
     <footer className="tv-footer"><span>HOUSE OF AMELIA <i>·</i> THOUGHTFULLY HOSTED</span><span>WE WISH YOU A WONDERFUL STAY</span>{displayMode && musicUrl && <button className="tv-music-toggle" onClick={toggleMusic} aria-label={musicPlaying ? 'Mute welcome music' : 'Play welcome music'}>{musicPlaying ? <Volume2 size={17}/> : <VolumeX size={17}/>} {musicPlaying ? 'Music on' : 'Play music'}</button>}</footer>
     {displayMode && musicUrl && <audio ref={audioRef} src={musicUrl} loop preload="none" onPause={()=>setMusicPlaying(false)} onPlay={()=>setMusicPlaying(true)} />}
 
-    {displayMode && guestLoading && <div className="tv-guide-modal"><div><h2>Preparing your welcome screen…</h2><p>Please wait while we securely load your stay details.</p></div></div>}
-    {displayMode && guestError && <div className="tv-guide-modal"><div><h2>Welcome screen unavailable</h2><p>{guestError}</p><p>Please contact your House of Amelia host for assistance.</p></div></div>}
+    {displayMode && guestLoading && <div className="tv-guide-modal"><div><h2>{tvPairing ? 'Pairing your TV…' : 'Preparing your welcome screen…'}</h2><p>{tvPairing ? 'Connecting this TV securely to House of Amelia.' : 'Please wait while we securely load your stay details.'}</p></div></div>}
+    {displayMode && guestError && <div className="tv-guide-modal"><div><h2>{tvMode && guestError.includes('paired') ? 'TV setup required' : 'Welcome screen unavailable'}</h2><p>{guestError}</p>{tvMode && guestError.includes('paired') ? <p>Open the one-time House of Amelia pairing link on this TV, then return to this screen.</p> : <p>Please contact your House of Amelia host for assistance.</p>}</div></div>}
     {!displayMode && <div className="tv-preview-tools">
       <div><label htmlFor="tv-guest-name">Preview guest name</label><input id="tv-guest-name" value={guest} onChange={event => setGuest(event.target.value)} /></div>
       <div className="tv-home-switch"><button aria-label="Previous residence" onClick={() => setHomeIndex(index => (index + demoHomes.length - 1) % demoHomes.length)}><ChevronLeft/></button><span>Preview residence {homeIndex + 1} of {demoHomes.length}</span><button aria-label="Next residence" onClick={() => setHomeIndex(index => (index + 1) % demoHomes.length)}><ChevronRight/></button></div>
