@@ -195,6 +195,10 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
 
   const time = clock.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
   const date = clock.toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long' });
+  const formatStayDate = value => value ? new Date(value + 'T12:00:00').toLocaleDateString('en-KE', { day: 'numeric', month: 'short' }) : '';
+  const arrivalDate = displayMode ? formatStayDate(guestData?.arrival_date) : '';
+  const departureDate = displayMode ? formatStayDate(guestData?.departure_date) : '';
+  const assistancePhone = displayMode && guestData ? (guestData?.guest_assistance_phone || '') : '';
 
   return <main className={`tv-preview${displayMode ? ' tv-display' : ''}${tvMode ? ' tv-residence-display' : ''}`} data-tv-mode={tvMode ? 'residence' : displayMode ? 'display' : 'preview'}>
     <div className="tv-preview-image">{slideshowImages.map((src,index) => <div key={`${src}-${index}`} className="tv-preview-slide" style={{ backgroundImage:`url("${src}")`, opacity:index === slideIndex ? 1 : 0 }} />)}<div className="tv-preview-shade" /></div>
@@ -207,12 +211,13 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
         <span className="tv-eyebrow"><Sparkles size={17}/> A WARM WELCOME</span>
         <h1>{guestName ? <>Welcome Home,<br/><em>{guestName}.</em></> : <>Welcome Home.<br/><em>We are delighted to host you.</em></>}</h1>
         <p className="tv-intro">{welcomeMessage || (displayMode ? 'We are delighted to welcome you.' : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.')}</p>
-        <div className="tv-property"><span>YOUR RESIDENCE</span><h2>{displayHome.name}</h2><p>{displayHome.location}</p></div>
+        <div className="tv-property"><span>YOUR RESIDENCE</span><h2>{displayHome.name}</h2><p>{displayHome.location}</p>{arrivalDate && departureDate && <div className="tv-stay-dates"><span>YOUR STAY</span><strong>{arrivalDate} — {departureDate}</strong></div>}</div>
         <p className="tv-message">May your stay be comfortable, memorable and everything you hoped for.</p>
       </div>
       <aside className="tv-info-panel">
         <div className="tv-info-item"><span className="tv-icon"><Wifi/></span><div><small>YOUR WI-FI</small><strong>{displayMode && guestData ? (guestData?.wifi_network || 'Please contact your host') : 'House of Amelia Guest'}</strong><p>Password: <b>{displayMode && guestData ? (guestData?.wifi_password || 'Please contact your host') : 'Available from your host'}</b></p></div></div>
         <div className="tv-info-item"><span className="tv-icon"><Phone/></span><div><small>GUEST ASSISTANCE</small><strong>We are here to help</strong><p>{displayMode && guestData ? (guestData?.guest_assistance_phone || 'Please contact your host') : '+254 112 415 949'}</p></div></div>
+        <button className="tv-assistance" disabled={!assistancePhone} onClick={() => assistancePhone && (window.location.href = 'tel:' + assistancePhone.replace(/[^+\d]/g, ''))}><Phone size={16}/><span>{assistancePhone ? 'Call Guest Assistance' : 'Guest Assistance'}</span></button>
         <button className="tv-guide" onClick={() => validGuideUrl ? window.open(validGuideUrl, '_blank', 'noopener,noreferrer') : setShowGuide(true)}><span className="tv-qr">{qrUrl ? <img alt="QR code for the House Guide" src={qrUrl} /> : <BookOpen />}</span><span><small>YOUR STAY, MADE SIMPLE</small><strong>Explore the House Guide</strong><em>{validGuideUrl ? 'Scan the QR code or select to open' : 'Your host can share the House Guide'}</em></span><BookOpen/></button>
       </aside>
     </section>
