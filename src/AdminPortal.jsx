@@ -266,14 +266,44 @@ export default function AdminPortal() {
     if (!selected) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      const rows = await request('/rest/v1/residence_welcome_settings?on_conflict=residence_id', {
-        method:'POST', token:session.access_token,
-        headers:{ Prefer:'resolution=merge-duplicates,return=representation' },
-        body:{ residence_id:selected.id, wifi_network:welcomeSettings.wifi_network || '', wifi_password:welcomeSettings.wifi_password || '', guest_assistance_phone:welcomeSettings.guest_assistance_phone || '', house_guide_url:welcomeSettings.house_guide_url || '', welcome_message:welcomeSettings.welcome_message || '', background_image_url:welcomeSettings.background_image_url || '', music_url:welcomeSettings.music_url || '', updated_at:new Date().toISOString() }
-      });
+      const body = {
+        residence_id:selected.id,
+        wifi_network:welcomeSettings.wifi_network || '',
+        wifi_password:welcomeSettings.wifi_password || '',
+        guest_assistance_phone:welcomeSettings.guest_assistance_phone || '',
+        house_guide_url:welcomeSettings.house_guide_url || '',
+        welcome_message:welcomeSettings.welcome_message || '',
+        background_image_url:welcomeSettings.background_image_url || '',
+        music_url:welcomeSettings.music_url || '',
+        updated_at:new Date().toISOString()
+      };
+
+      // Update the existing residence settings row directly. This avoids relying
+      // on PostgREST's upsert conflict target and gives us a reliable row count.
+      let rows = await request(
+        `/rest/v1/residence_welcome_settings?residence_id=eq.${encodeURIComponent(selected.id)}&select=*`,
+        {
+          method:'PATCH',
+          token:session.access_token,
+          headers:{ Prefer:'return=representation' },
+          body
+        }
+      );
+
+      // A residence may not have a settings row yet. Create it only when the
+      // direct update found nothing.
+      if (!rows?.length) {
+        rows = await request('/rest/v1/residence_welcome_settings', {
+          method:'POST',
+          token:session.access_token,
+          headers:{ Prefer:'return=representation' },
+          body
+        });
+      }
+
       if (!rows?.length) throw new Error('No settings were saved. Check the residence owner permissions.');
       setWelcomeSettings(rows[0]);
-      setNotice('Guest welcome settings saved securely.');
+      setNotice('Guest welcome settings saved securely. The TV will refresh automatically.');
     } catch(err) { setError(err.message || 'Could not save guest welcome settings.'); }
     finally { setBusy(false); }
   };
