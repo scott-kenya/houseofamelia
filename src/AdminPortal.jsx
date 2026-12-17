@@ -266,43 +266,26 @@ export default function AdminPortal() {
     if (!selected) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      const body = {
-        residence_id:selected.id,
-        wifi_network:welcomeSettings.wifi_network || '',
-        wifi_password:welcomeSettings.wifi_password || '',
-        guest_assistance_phone:welcomeSettings.guest_assistance_phone || '',
-        house_guide_url:welcomeSettings.house_guide_url || '',
-        welcome_message:welcomeSettings.welcome_message || '',
-        background_image_url:welcomeSettings.background_image_url || '',
-        music_url:welcomeSettings.music_url || '',
-        updated_at:new Date().toISOString()
-      };
-
-      // Update the existing residence settings row directly. This avoids relying
-      // on PostgREST's upsert conflict target and gives us a reliable row count.
-      let rows = await request(
-        `/rest/v1/residence_welcome_settings?residence_id=eq.${encodeURIComponent(selected.id)}&select=*`,
-        {
-          method:'PATCH',
-          token:session.access_token,
-          headers:{ Prefer:'return=representation' },
-          body
+      // Use a server-side owner-authorized RPC. This avoids relying on
+      // PostgREST table UPDATE/upsert policies while still enforcing that
+      // the signed-in user owns this residence.
+      const rows = await request('/rest/v1/rpc/save_residence_welcome_settings', {
+        method:'POST',
+        token:session.access_token,
+        body:{
+          p_residence_id:selected.id,
+          p_wifi_network:welcomeSettings.wifi_network || '',
+          p_wifi_password:welcomeSettings.wifi_password || '',
+          p_guest_assistance_phone:welcomeSettings.guest_assistance_phone || '',
+          p_house_guide_url:welcomeSettings.house_guide_url || '',
+          p_welcome_message:welcomeSettings.welcome_message || '',
+          p_background_image_url:welcomeSettings.background_image_url || '',
+          p_music_url:welcomeSettings.music_url || ''
         }
-      );
+      });
 
-      // A residence may not have a settings row yet. Create it only when the
-      // direct update found nothing.
-      if (!rows?.length) {
-        rows = await request('/rest/v1/residence_welcome_settings', {
-          method:'POST',
-          token:session.access_token,
-          headers:{ Prefer:'return=representation' },
-          body
-        });
-      }
-
-      if (!rows?.length) throw new Error('No settings were saved. Check the residence owner permissions.');
-      setWelcomeSettings(rows[0]);
+      if (!rows || typeof rows !== 'object') throw new Error('No settings were returned after saving.');
+      setWelcomeSettings(rows);
       setNotice('Guest welcome settings saved securely. The TV will refresh automatically.');
     } catch(err) { setError(err.message || 'Could not save guest welcome settings.'); }
     finally { setBusy(false); }
