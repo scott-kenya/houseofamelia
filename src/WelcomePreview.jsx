@@ -43,7 +43,9 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
 
   useEffect(() => {
     if (!displayMode) return;
+
     let cancelled = false;
+    let refreshTimer = null;
     const params = new URLSearchParams(window.location.search);
     const token = params.get('token');
 
@@ -53,42 +55,69 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
       return;
     }
 
-    const endpoint = tvMode
-      ? '/rest/v1/rpc/get_tv_welcome'
-      : '/rest/v1/rpc/get_guest_welcome';
-
-    const body = tvMode
-      ? { p_residence_id: tvHome.residenceId }
-      : { p_access_token: token };
-
     if (!tvMode && (!token || token.length < 32)) {
       setGuestError('This guest welcome link is missing or invalid.');
       setGuestLoading(false);
       return;
     }
 
-    fetch(SUPABASE_URL + endpoint, {
-      method:'POST',
-      headers:{
-        apikey:SUPABASE_ANON_KEY,
-        Authorization:'Bearer ' + SUPABASE_ANON_KEY,
-        'Content-Type':'application/json',
-        'Cache-Control':'no-cache'
-      },
-      body:JSON.stringify(body),
-      cache:'no-store'
-    }).then(async response => {
-      const payload = await response.json().catch(()=>null);
-      if (!response.ok) throw new Error(payload?.message || payload?.details || 'Unable to load this welcome screen.');
-      if (!payload || typeof payload !== 'object') throw new Error('This welcome screen could not be loaded.');
-      if (!cancelled) setGuestData(payload);
-    }).catch(err => {
-      if (!cancelled) setGuestError(err.message || 'This welcome screen could not be loaded.');
-    }).finally(()=>{
-      if (!cancelled) setGuestLoading(false);
-    });
+    const endpoint = tvMode
+      ? '/rest/v1/rpc/get_tv_welcome'
+      : '/rest/v1/rpc/get_guest_welcome';
 
-    return ()=>{ cancelled=true; };
+    const loadWelcomeData = async (initialLoad = false) => {
+      if (cancelled) return;
+      if (initialLoad) setGuestLoading(true);
+
+      const body = tvMode
+        ? { p_residence_id: tvHome.residenceId }
+        : { p_access_token: token };
+
+      try {
+        const response = await fetch(SUPABASE_URL + endpoint, {
+          method:'POST',
+          headers:{
+            apikey:SUPABASE_ANON_KEY,
+            Authorization:'Bearer ' + SUPABASE_ANON_KEY,
+            'Content-Type':'application/json',
+            'Cache-Control':'no-cache'
+          },
+          body:JSON.stringify(body),
+          cache:'no-store'
+        });
+
+        const payload = await response.json().catch(()=>null);
+        if (!response.ok) throw new Error(payload?.message || payload?.details || 'Unable to load this welcome screen.');
+        if (!payload || typeof payload !== 'object') throw new Error('This welcome screen could not be loaded.');
+
+        if (!cancelled) {
+          setGuestData(payload);
+          setGuestError('');
+        }
+      } catch (err) {
+        // Keep the last known welcome data on transient TV/network failures.
+        // Only show the blocking error if the first load has failed.
+        if (!cancelled && initialLoad) {
+          setGuestError(err.message || 'This welcome screen could not be loaded.');
+        }
+      } finally {
+        if (!cancelled && initialLoad) setGuestLoading(false);
+      }
+    };
+
+    loadWelcomeData(true);
+
+    // The TV stays on this page for long periods. Refreshing the live
+    // welcome record every minute means admin changes and checkout dates
+    // take effect automatically without a browser reload.
+    if (tvMode) {
+      refreshTimer = window.setInterval(() => loadWelcomeData(false), 60000);
+    }
+
+    return () => {
+      cancelled = true;
+      if (refreshTimer) window.clearInterval(refreshTimer);
+    };
   }, [displayMode, tvMode, residenceSlug, tvHome.residenceId]);
   useEffect(() => { setSlideIndex(0); }, [displayHome.name, guestData?.image_paths]);
 
