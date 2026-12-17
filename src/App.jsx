@@ -662,6 +662,7 @@ export default function App() {
   if (welcomePath.startsWith('/house-guide/')) return <HouseGuide />;
   if (welcomePath === '/welcome-preview' || welcomePath.startsWith('/welcome-preview/')) return <WelcomePreview />;
   if (welcomePath === '/welcome' || welcomePath.startsWith('/welcome/')) return <WelcomePreview displayMode />;
+  if (welcomePath === '/tv/olivegem' || welcomePath.startsWith('/tv/olivegem/')) return <WelcomePreview displayMode tvMode residenceSlug="olivegem" />;
   if (window.location.pathname.replace(/\/+$/, '') === '/admin' || isPasswordRecovery) return <AdminPortal />;
   const page = seoPages[window.location.pathname];
   const residencePage = residencePages[window.location.pathname] || dynamicResidencePage;

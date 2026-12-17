@@ -10,26 +10,34 @@ const demoHomes = [
   { name: 'House of Amelia Nyali', location: 'Nyali, Mombasa', image: '/assets/images/Coastal Living Room Retreat.webp' }
 ];
 
-export default function WelcomePreview({ displayMode = false } = {}) {
+export default function WelcomePreview({ displayMode = false, tvMode = false, residenceSlug = '' } = {}) {
   const [guest, setGuest] = useState('Alexandra');
   const [homeIndex, setHomeIndex] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
   const [clock, setClock] = useState(() => new Date());
   const [guestData, setGuestData] = useState(null);
-  const [guestLoading, setGuestLoading] = useState(displayMode);
+  const [guestLoading, setGuestLoading] = useState(displayMode && !tvMode);
   const [guestError, setGuestError] = useState('');
   const [slideIndex, setSlideIndex] = useState(0);
   const [musicPlaying, setMusicPlaying] = useState(false);
   const audioRef = useRef(null);
   const home = demoHomes[homeIndex];
-  const displayHome = displayMode && guestData ? { name: guestData.residence_name || 'House of Amelia', location: guestData.residence_location || '', image: guestData.background_image_url || home.image } : home;
+  const tvHomes = {
+    olivegem: { name: 'The Olive Gem Residence', location: 'Westlands, Nairobi', image: '/assets/images/living.webp' }
+  };
+  const tvHome = tvHomes[residenceSlug] || tvHomes.olivegem;
+  const displayHome = tvMode
+    ? { ...tvHome, ...(guestData ? { name: guestData.residence_name || tvHome.name, location: guestData.residence_location || tvHome.location, image: guestData.background_image_url || tvHome.image } : {}) }
+    : displayMode && guestData
+      ? { name: guestData.residence_name || 'House of Amelia', location: guestData.residence_location || '', image: guestData.background_image_url || home.image }
+      : home;
   const slideshowImages = displayMode && guestData?.image_paths?.length
     ? guestData.image_paths.map(path => `${SUPABASE_URL}/storage/v1/object/public/residence-images/${String(path).split('/').map(encodeURIComponent).join('/')}`)
     : [displayHome.image];
-  const musicUrl = displayMode ? guestData?.music_url : '';
-  const guestName = displayMode ? (guestData?.guest_name || 'Guest') : (guest.trim() || 'Guest');
-  const welcomeMessage = displayMode ? guestData?.welcome_message : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
-  const guideUrl = displayMode ? guestData?.house_guide_url : 'https://www.houseofamelia.co.ke/';
+  const musicUrl = displayMode && guestData ? guestData?.music_url : '';
+  const guestName = tvMode ? '' : displayMode ? (guestData?.guest_name || 'Guest') : (guest.trim() || 'Guest');
+  const welcomeMessage = tvMode ? 'Welcome to The Olive Gem. We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.' : displayMode ? guestData?.welcome_message : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
+  const guideUrl = tvMode ? 'https://www.houseofamelia.co.ke/' : displayMode ? guestData?.house_guide_url : 'https://www.houseofamelia.co.ke/';
   const validGuideUrl = (() => { try { const url = new URL(guideUrl || ''); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } })();
   const qrUrl = validGuideUrl ? 'https://api.qrserver.com/v1/create-qr-code/?size=116x116&data=' + encodeURIComponent(validGuideUrl) : '';
 
@@ -37,7 +45,12 @@ export default function WelcomePreview({ displayMode = false } = {}) {
     if (!displayMode) return;
     let cancelled = false;
     const token = new URLSearchParams(window.location.search).get('token');
-    if (!token || token.length < 32 || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
+    if (!token) {
+      if (!tvMode) setGuestError('This TV welcome link is missing or invalid.');
+      setGuestLoading(false);
+      return;
+    }
+    if (token.length < 32 || !SUPABASE_URL || !SUPABASE_ANON_KEY) {
       setGuestError('This TV welcome link is missing or invalid.'); setGuestLoading(false); return;
     }
     fetch(SUPABASE_URL + '/rest/v1/rpc/get_guest_welcome', {
@@ -92,7 +105,7 @@ export default function WelcomePreview({ displayMode = false } = {}) {
   const time = clock.toLocaleTimeString('en-KE', { hour: '2-digit', minute: '2-digit' });
   const date = clock.toLocaleDateString('en-KE', { weekday: 'long', day: 'numeric', month: 'long' });
 
-  return <main className={`tv-preview${displayMode ? ' tv-display' : ''}`} data-tv-mode={displayMode ? 'display' : 'preview'}>
+  return <main className={`tv-preview${displayMode ? ' tv-display' : ''}${tvMode ? ' tv-residence-display' : ''}`} data-tv-mode={tvMode ? 'residence' : displayMode ? 'display' : 'preview'}>
     <div className="tv-preview-image">{slideshowImages.map((src,index) => <div key={`${src}-${index}`} className="tv-preview-slide" style={{ backgroundImage:`url("${src}")`, opacity:index === slideIndex ? 1 : 0 }} />)}<div className="tv-preview-shade" /></div>
     <header className="tv-topbar">
       <div className="tv-brand"><img src="/assets/hoa-logo.png" alt="House of Amelia" /><span>HOUSE <i>of</i> AMELIA<small>PREMIUM SERVICED RESIDENCES</small></span></div>
@@ -101,14 +114,14 @@ export default function WelcomePreview({ displayMode = false } = {}) {
     <section className="tv-content">
       <div className="tv-welcome-copy">
         <span className="tv-eyebrow"><Sparkles size={17}/> A WARM WELCOME</span>
-        <h1>Welcome Home,<br/><em>{guestName}.</em></h1>
+        <h1>{tvMode ? <>Welcome Home.<br/><em>We are delighted to host you.</em></> : <>Welcome Home,<br/><em>{guestName}.</em></>}</h1>
         <p className="tv-intro">{welcomeMessage || (displayMode ? 'We are delighted to welcome you.' : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.')}</p>
         <div className="tv-property"><span>YOUR RESIDENCE</span><h2>{displayHome.name}</h2><p>{displayHome.location}</p></div>
         <p className="tv-message">May your stay be comfortable, memorable and everything you hoped for.</p>
       </div>
       <aside className="tv-info-panel">
-        <div className="tv-info-item"><span className="tv-icon"><Wifi/></span><div><small>YOUR WI-FI</small><strong>{displayMode ? (guestData?.wifi_network || 'Please contact your host') : 'House of Amelia Guest'}</strong><p>Password: <b>{displayMode ? (guestData?.wifi_password || 'Please contact your host') : 'Available from your host'}</b></p></div></div>
-        <div className="tv-info-item"><span className="tv-icon"><Phone/></span><div><small>GUEST ASSISTANCE</small><strong>We are here to help</strong><p>{displayMode ? (guestData?.guest_assistance_phone || 'Please contact your host') : '+254 112 415 949'}</p></div></div>
+        <div className="tv-info-item"><span className="tv-icon"><Wifi/></span><div><small>YOUR WI-FI</small><strong>{displayMode && guestData ? (guestData?.wifi_network || 'Please contact your host') : 'House of Amelia Guest'}</strong><p>Password: <b>{displayMode && guestData ? (guestData?.wifi_password || 'Please contact your host') : 'Available from your host'}</b></p></div></div>
+        <div className="tv-info-item"><span className="tv-icon"><Phone/></span><div><small>GUEST ASSISTANCE</small><strong>We are here to help</strong><p>{displayMode && guestData ? (guestData?.guest_assistance_phone || 'Please contact your host') : '+254 112 415 949'}</p></div></div>
         <button className="tv-guide" onClick={() => validGuideUrl ? window.open(validGuideUrl, '_blank', 'noopener,noreferrer') : setShowGuide(true)}><span className="tv-qr">{qrUrl ? <img alt="QR code for the House Guide" src={qrUrl} /> : <BookOpen />}</span><span><small>YOUR STAY, MADE SIMPLE</small><strong>Explore the House Guide</strong><em>{validGuideUrl ? 'Scan the QR code or select to open' : 'Your host can share the House Guide'}</em></span><BookOpen/></button>
       </aside>
     </section>
