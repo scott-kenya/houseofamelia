@@ -24,7 +24,8 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
   const audioRef = useRef(null);
   const home = demoHomes[homeIndex];
   const tvHomes = {
-    olivegem: { residenceId: '8b97a8b4-59ff-42c8-ad3a-bab94c34909a', name: 'The Olive Gem Residence', location: 'Westlands, Nairobi', image: '/assets/images/living.webp' }
+    olivegem: { residenceId: '8b97a8b4-59ff-42c8-ad3a-bab94c34909a', name: 'The Olive Gem Residence', location: 'Westlands, Nairobi', image: '/assets/images/living.webp' },
+    nyali: { residenceId: '971e4f14-75ed-4b6a-a0b3-939eec21687a', name: 'House of Amelia Nyali', location: 'Nyali, Mombasa', image: '/assets/images/Coastal Living Room Retreat.webp' }
   };
   const tvHome = tvHomes[residenceSlug] || tvHomes.olivegem;
   const displayHome = tvMode

@@ -663,6 +663,7 @@ export default function App() {
   if (welcomePath === '/welcome-preview' || welcomePath.startsWith('/welcome-preview/')) return <WelcomePreview />;
   if (welcomePath === '/welcome' || welcomePath.startsWith('/welcome/')) return <WelcomePreview displayMode />;
   if (welcomePath === '/tv/olivegem' || welcomePath.startsWith('/tv/olivegem/')) return <WelcomePreview displayMode tvMode residenceSlug="olivegem" />;
+  if (welcomePath === '/tv/nyali' || welcomePath.startsWith('/tv/nyali/')) return <WelcomePreview displayMode tvMode residenceSlug="nyali" />;
   if (window.location.pathname.replace(/\/+$/, '') === '/admin' || isPasswordRecovery) return <AdminPortal />;
   const page = seoPages[window.location.pathname];
   const residencePage = residencePages[window.location.pathname] || dynamicResidencePage;
