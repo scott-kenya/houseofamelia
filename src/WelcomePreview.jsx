@@ -40,12 +40,29 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
   const guestName = displayMode ? (guestData?.guest_name || '') : (guest.trim() || 'Guest');
   const welcomeMessage = displayMode ? (guestData?.welcome_message || 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.') : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
   const renderWelcomeMessage = message => {
-    const websitePattern = /(https?:\/\/(?:www\.)?houseofamelia\.co\.ke\/?|(?:www\.)?houseofamelia\.co\.ke)/gi;
-    return String(message || '').split(websitePattern).map((part, index) =>
-      /houseofamelia\.co\.ke/i.test(part)
-        ? <a key={index} className="tv-website-highlight" href={"https://" + part.replace(/^https?:\/\//i, '')} target="_blank" rel="noreferrer">{part.replace(/^https?:\/\//i, '')}</a>
-        : part
-    );
+    const text = String(message || '');
+    const websitePattern = /(?:https?:\\/\\/)?(?:www\\.)?houseofamelia\\.co\\.ke\\/?/gi;
+    const parts = [];
+    let lastIndex = 0;
+    let match;
+    while ((match = websitePattern.exec(text)) !== null) {
+      if (match.index > lastIndex) parts.push(text.slice(lastIndex, match.index));
+      parts.push(
+        <a
+          key={match.index}
+          className="tv-website-highlight"
+          href="https://www.houseofamelia.co.ke/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Visit House of Amelia website"
+        >
+          www.houseofamelia.co.ke
+        </a>
+      );
+      lastIndex = match.index + match[0].length;
+    }
+    if (lastIndex < text.length) parts.push(text.slice(lastIndex));
+    return parts.length ? parts : text;
   };
   const guideUrl = displayMode ? (guestData?.house_guide_url || 'https://www.houseofamelia.co.ke/') : 'https://www.houseofamelia.co.ke/';
   const validGuideUrl = (() => { try { const url = new URL(guideUrl || ''); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } })();
