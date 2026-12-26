@@ -41,7 +41,7 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
   const welcomeMessage = displayMode ? (guestData?.welcome_message || 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.') : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
   const renderWelcomeMessage = message => {
     const text = String(message || '');
-    const websitePattern = /(?:https?:\\/\\/)?(?:www\\.)?houseofamelia\\.co\\.ke\\/?/gi;
+    const websitePattern = /(?:https?:\/\/)?(?:www\.)?houseofamelia\.co\.ke\/?/gi;
     const parts = [];
     let lastIndex = 0;
     let match;
