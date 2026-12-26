@@ -39,6 +39,14 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
   const musicUrl = displayMode && guestData ? guestData?.music_url : '';
   const guestName = displayMode ? (guestData?.guest_name || '') : (guest.trim() || 'Guest');
   const welcomeMessage = displayMode ? (guestData?.welcome_message || 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.') : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.';
+  const renderWelcomeMessage = message => {
+    const websitePattern = /(https?:\/\/(?:www\.)?houseofamelia\.co\.ke\/?|(?:www\.)?houseofamelia\.co\.ke)/gi;
+    return String(message || '').split(websitePattern).map((part, index) =>
+      /houseofamelia\.co\.ke/i.test(part)
+        ? <a key={index} className="tv-website-highlight" href={"https://" + part.replace(/^https?:\/\//i, '')} target="_blank" rel="noreferrer">{part.replace(/^https?:\/\//i, '')}</a>
+        : part
+    );
+  };
   const guideUrl = displayMode ? (guestData?.house_guide_url || 'https://www.houseofamelia.co.ke/') : 'https://www.houseofamelia.co.ke/';
   const validGuideUrl = (() => { try { const url = new URL(guideUrl || ''); return url.protocol === 'https:' ? url.href : ''; } catch { return ''; } })();
   const qrUrl = validGuideUrl ? 'https://api.qrserver.com/v1/create-qr-code/?size=116x116&data=' + encodeURIComponent(validGuideUrl) : '';
@@ -211,7 +219,7 @@ export default function WelcomePreview({ displayMode = false, tvMode = false, re
       <div className="tv-welcome-copy">
         <span className="tv-eyebrow"><Sparkles size={17}/> A WARM WELCOME</span>
         <h1>{guestName ? <>Welcome Home,<br/><em>{guestName}.</em></> : <>Welcome Home.<br/><em>We are delighted to host you.</em></>}</h1>
-        <p className="tv-intro">{welcomeMessage || (displayMode ? 'We are delighted to welcome you.' : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.')}</p>
+        <p className="tv-intro">{renderWelcomeMessage(welcomeMessage || (displayMode ? 'We are delighted to welcome you.' : 'We are delighted to have you with us. Settle in, make yourself comfortable, and let us take care of the details.'))}</p>
         <div className="tv-property"><span>YOUR RESIDENCE</span><h2>{displayHome.name}</h2><p>{displayHome.location}</p>{arrivalDate && departureDate && <div className="tv-stay-dates"><span>YOUR STAY</span><strong>{arrivalDate} — {departureDate}</strong></div>}</div>
         <p className="tv-message">May your stay be comfortable, memorable and everything you hoped for.</p>
       </div>
